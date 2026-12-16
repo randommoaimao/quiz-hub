@@ -76,7 +76,7 @@ const DATA = [{"year": 1, "sem": 1, "title": "CB1131 Week 10 20Q Drill", "url": 
 const KIND_ORDER = ["Weekly drill","Tutorial","Mixed","Final practice","Sample quiz","Quiz","Older version"];
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
-const years = [...new Set([1,2,...DATA.map(d=>d.year)])].sort((a,b)=>a-b);
+const years = [...new Set([1,2,3,4,...DATA.map(d=>d.year)])].sort((a,b)=>a-b);
 const count = f => DATA.filter(f).length;
 const plural = (n,w) => n+" "+(n===1?w:(w==="quiz"?"quizzes":w+"s"));
 let q = "", kind = "All";
