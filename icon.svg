@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2B2370"/>
+      <stop offset="1" stop-color="#0B0E1A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <!-- row A: unselected -->
+  <rect x="150" y="238" width="724" height="228" rx="114" fill="#FFFFFF" fill-opacity=".09" stroke="#B4A5FF" stroke-opacity=".35" stroke-width="8"/>
+  <circle cx="264" cy="352" r="68" fill="none" stroke="#B4A5FF" stroke-width="14"/>
+  <path d="M236 388 L264 316 L292 388 M246 364 H282" fill="none" stroke="#B4A5FF" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="388" y1="352" x2="760" y2="352" stroke="#B4A5FF" stroke-opacity=".55" stroke-width="26" stroke-linecap="round"/>
+  <!-- row B: selected -->
+  <rect x="150" y="558" width="724" height="228" rx="114" fill="#B4A5FF"/>
+  <circle cx="264" cy="672" r="68" fill="#120E2B"/>
+  <path d="M244 636 V708 M244 636 H266 Q290 636 290 654 Q290 672 266 672 H244 M266 672 Q296 672 296 690 Q296 708 266 708 H244" fill="none" stroke="#B4A5FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="388" y1="672" x2="640" y2="672" stroke="#120E2B" stroke-opacity=".75" stroke-width="26" stroke-linecap="round"/>
+  <circle cx="768" cy="672" r="54" fill="#120E2B"/>
+  <path d="M742 672 L762 694 L796 650" fill="none" stroke="#5FD39A" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
