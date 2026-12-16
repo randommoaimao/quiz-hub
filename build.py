@@ -37,7 +37,7 @@ for it in items:
     s = p.read_text(encoding="utf-8", errors="ignore")
     s = re.sub(r"<!--hub-back-->.*?</a>", "", s, flags=re.S)
     href = "/#/y%d/s%d/%s" % (it["year"], it["sem"], it["course"])
-    btn = (MARK + '<a id="hub-back" href="' + href + '" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:99999;'
+    btn = (MARK + '<a id="hub-back" href="' + href + '" onclick="try{if(document.referrer&&new window.URL(document.referrer).origin===location.origin&&history.length>1){history.back();return false}}catch(e){}" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:99999;'
            'display:inline-flex;align-items:center;gap:6px;padding:14px 22px;border-radius:999px;background:#F2C66D;color:#1A1400;'
            'border:0;font:700 16px/1 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.45);min-height:48px">'
            '&#8592; Library</a>')
