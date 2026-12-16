@@ -1,0 +1,679 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>CB1131 Final Practice: Tutorials 5-8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B0E1A; --surface:#121629; --surface-2:#181D35;
+  --ink:#E6E8F2; --ink-soft:#A3A8C3; --ink-faint:#6E7494;
+  --line:#222844; --line-strong:#323A5E;
+  --accent:#B4A5FF; --accent-soft:#221E45; --accent-ink:#120E2B;
+  --good:#5FD39A; --good-soft:#11291F;
+  --bad:#FF7A8A; --bad-soft:#331722;
+  --mark:#F2C66D;
+  --bm:#7DB4FF;
+  --hot:#E8456B;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  --r:10px;
+  --f-display:"Bricolage Grotesque","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-body:"Source Sans 3","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+code,.mono{font-family:var(--f-mono);font-size:.92em;letter-spacing:-.01em}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot)}
+
+/* ---------- header ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:10px;display:flex;align-items:center;gap:14px}
+.ladder{display:flex;align-items:flex-end;gap:3px;flex:1;min-width:0;overflow:hidden;height:24px}
+.rung{width:6px;height:12px;border:0;padding:0;border-radius:1.5px;background:var(--line-strong);flex:0 0 auto;transition:height .18s ease,background .18s ease}
+.rung.done{background:var(--ink-faint)}
+.rung.hit{background:var(--good);height:20px}
+.rung.miss{background:var(--bad);height:20px}
+.rung.part{background:var(--mark);height:20px}
+.rung.now{outline:2px solid var(--accent);outline-offset:1px;height:24px}
+.rung.bm{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--bm)}
+.counter{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter b{color:var(--ink);font-weight:600}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:18px}
+
+/* ---------- start ---------- */
+.hero{padding-block:34px 8px}
+.hero h1{font-family:var(--f-display);font-size:clamp(30px,7vw,44px);line-height:1.04;font-weight:800;letter-spacing:-.02em;margin:10px 0 0;text-wrap:balance}
+.hero h1::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot),var(--accent));margin-top:14px}
+.hero .sub{color:var(--ink-soft);margin:10px 0 0;max-width:56ch}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.meta-cell{background:var(--surface);padding:13px 15px}
+.meta-cell .k{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.meta-cell .v{font-family:var(--f-display);font-weight:700;font-size:clamp(16px,4.2vw,19px);margin-top:3px;font-variant-numeric:tabular-nums}
+.opts-row{display:flex;flex-direction:column;gap:10px}
+.switch{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.switch button{flex:1;background:var(--surface);border:0;padding:10px 12px;text-align:left;line-height:1.25}
+.switch button .t{font-weight:600;font-size:15px;display:block}
+.switch button .d{font-size:12.5px;color:var(--ink-faint);display:block;margin-top:2px}
+.switch button[aria-pressed="true"]{background:var(--accent-soft)}
+.switch button[aria-pressed="true"] .t{color:var(--accent)}
+.check{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%;text-align:left;font-size:15px}
+.check .box{width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:4px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:transparent}
+.check[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{border:0;border-radius:8px;padding:14px 20px;font-weight:700;font-size:16px;background:var(--accent);color:var(--accent-ink);width:100%;font-family:var(--f-display);letter-spacing:.01em}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.ghost:hover{background:var(--surface-2);filter:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{width:auto;flex:1 1 180px}
+.srclist{font-size:13.5px;color:var(--ink-soft);border-left:2px solid var(--line-strong);padding-left:12px}
+.srclist li{margin:2px 0}
+.srclist ul{margin:4px 0;padding-left:16px}
+
+/* ---------- question list ---------- */
+.qlist{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.qcard{padding:20px}
+.qcard.unanswered{border-color:var(--mark);border-style:dashed}
+.qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.qnum{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--hot);font-variant-numeric:tabular-nums}
+.qnum.ok{color:var(--good)} .qnum.no{color:var(--bad)} .qnum.half{color:var(--mark)}
+.chip{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-soft)}
+.chip.topic{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.qtext{font-family:var(--f-display);font-weight:600;font-size:clamp(18px,4.2vw,21px);line-height:1.32;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.answers{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.ans{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:12px 14px;line-height:1.4;transition:background .12s ease,border-color .12s ease}
+.ans:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.ans .key{font-family:var(--f-mono);font-weight:600;font-size:13px;width:22px;height:22px;flex:0 0 auto;border-radius:5px;border:1px solid var(--line-strong);display:grid;place-items:center;margin-top:1px;color:var(--ink-soft)}
+.ans.sel{border-color:var(--accent);background:var(--accent-soft)}
+.ans.sel .key{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ans.right{border-color:var(--good);background:var(--good-soft)}
+.ans.right .key{background:var(--good);border-color:var(--good);color:var(--bg)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ans.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.ans:disabled{cursor:default;opacity:1}
+.ans.dim{opacity:.55}
+.why{margin-top:16px;border-top:1px dashed var(--line-strong);padding-top:14px}
+.why .verdict{font-family:var(--f-display);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.why .verdict.ok{color:var(--good)}
+.why .verdict.no{color:var(--bad)}
+.why p{margin:7px 0 0;font-size:15.5px;color:var(--ink-soft)}
+.finish{margin-top:22px}
+.foot{font-size:13px;color:var(--ink-faint);text-align:center;padding-top:6px}
+
+/* ---------- results ---------- */
+.scorecard{padding:26px 22px;text-align:center}
+.bigscore{font-family:var(--f-display);font-weight:800;font-size:58px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.pct{font-family:var(--f-mono);font-size:14px;color:var(--ink-soft);margin-top:8px}
+.verdictline{margin-top:14px;font-size:16px;color:var(--ink-soft);text-wrap:balance}
+.bmline{margin-top:10px;font-size:14px;color:var(--bm);font-weight:600}
+.scorehint{margin-top:10px;font-size:13.5px;color:var(--ink-faint)}
+
+/* ---------- written + numeric answers ---------- */
+.field{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:9px;padding:12px 14px;margin-top:16px}
+.field:focus{outline:2.5px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+textarea.field{min-height:110px;resize:vertical;line-height:1.5}
+.numrow{display:flex;gap:10px;margin-top:16px;align-items:stretch;flex-wrap:wrap}
+.numrow .field{margin-top:0;flex:1 1 150px;font-family:var(--f-mono)}
+.numrow .btn{width:auto;flex:0 0 auto;padding-inline:20px}
+.unit{font-family:var(--f-mono);font-size:14px;color:var(--ink-faint);align-self:center}
+.hint{font-size:13.5px;color:var(--ink-faint);margin:8px 0 0}
+.model{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:13px 15px;margin-top:14px;font-size:15.5px}
+.model h4{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 7px}
+.model p{margin:0;color:var(--ink-soft)}
+.points{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:7px}
+.points li{margin:0}
+.pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.4}
+.pt .box{width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:4px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:transparent;margin-top:2px}
+.pt[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft)}
+.pt[aria-pressed="true"] .box{background:var(--good);border-color:var(--good);color:var(--bg)}
+.marker{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.marker button{flex:1;background:var(--surface);border:0;padding:11px 8px;font-weight:600;font-size:14.5px;line-height:1.2;text-align:center}
+.marker button[data-m="1"][aria-pressed="true"]{background:var(--good-soft);color:var(--good)}
+.marker button[data-m="0.5"][aria-pressed="true"]{background:color-mix(in srgb,var(--mark) 22%,transparent);color:var(--mark)}
+.marker button[data-m="0"][aria-pressed="true"]{background:var(--bad-soft);color:var(--bad)}
+.marklabel{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:16px}
+.steps{margin:10px 0 0;padding-left:20px;font-size:15.5px;color:var(--ink-soft)}
+.steps li{margin:5px 0}
+
+/* ---------- bookmark + stopwatch ---------- */
+.bm-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--bm);background:transparent;color:var(--bm);line-height:1.4}
+.bm-btn:hover{background:color-mix(in srgb,var(--bm) 12%,transparent)}
+.bm-btn[aria-pressed="true"]{background:var(--bm);border-color:var(--bm);color:var(--bg)}
+.bm-btn .ic{font-size:11px;line-height:1}
+.qcard.bm{box-shadow:var(--shadow),inset 3px 0 0 var(--bm)}
+.sw{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.sw svg{width:13px;height:13px;flex:0 0 auto;color:var(--hot)}
+.topics{padding:20px 22px;text-align:left}
+.sec-title{font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px}
+.sec-sub{font-size:13.5px;color:var(--ink-faint);margin:0 0 14px}
+.trow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.tname{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0}
+.tname .flag{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hot)}
+.tscore{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscore .tr{margin-left:6px}
+.tscore .up{color:var(--good)} .tscore .down{color:var(--bad)}
+.tbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:3px}
+.copyrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.copyrow .btn{width:auto;flex:1 1 200px;font-size:15px;padding:12px 16px}
+.copied{font-size:13px;color:var(--good)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<div class="topbar" id="topbar" hidden>
+  <div class="topbar-in">
+    <div class="ladder" id="ladder" aria-label="Jump to question"></div>
+    <div class="counter" id="counter"></div>
+    <div class="sw" id="sw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9.5V13l2.3 2.3M9.5 2h5"></path></svg><span id="sw-t">0:00</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- START -->
+  <section id="screen-start">
+    <div class="hero">
+      <div class="eyebrow">CB1131 · Biomolecular Engineering · Tutorials 5 to 8</div>
+      <h1>Tutorials 5-8: Every Question</h1>
+      <p class="sub">Every question from Tutorials 5 to 8 (signalling, glycolysis, fatty acids, citric acid cycle): 26 MCQs, 8 fill-ins and 12 written answers, with the tutorial answer key.</p>
+    </div>
+    <div class="stack" style="margin-top:22px">
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="k">Questions</div><div class="v" id="m-count">—</div></div>
+        <div class="meta-cell"><div class="k">Format</div><div class="v" id="m-format">—</div></div>
+        <div class="meta-cell"><div class="k">Best score</div><div class="v" id="m-best">—</div></div>
+      </div>
+      <div class="opts-row">
+        <div class="switch" role="group" aria-label="Mode">
+          <button type="button" id="mode-practice" aria-pressed="true"><span class="t">Practice</span><span class="d">Answer shown straight away</span></button>
+          <button type="button" id="mode-exam" aria-pressed="false"><span class="t">Exam</span><span class="d">Marked when you submit</span></button>
+        </div>
+        <button type="button" class="check" id="opt-shuffle" aria-pressed="true"><span class="box">✓</span><span>Shuffle questions and options</span></button>
+      </div>
+      <button type="button" class="btn" id="start-btn">Start quiz</button>
+      <div class="srclist">
+        <strong style="color:var(--ink);font-weight:600">Built from</strong>
+        <ul id="m-sources"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ: every question on one scrolling page -->
+  <section id="screen-quiz" hidden>
+    <div id="scorebox" hidden style="margin-top:20px">
+      <div class="stack">
+        <div class="card scorecard">
+          <div class="eyebrow">Score</div>
+          <div class="bigscore" id="r-score">0/0</div>
+          <div class="pct" id="r-pct"></div>
+          <div class="verdictline" id="r-verdict"></div>
+          <div class="bmline" id="r-bm"></div>
+          <div class="scorehint">Scroll down — every question now shows its answer and explanation.</div>
+        </div>
+        <div class="card topics" id="topics">
+          <p class="sec-title">Topics to work on</p>
+          <p class="sec-sub" id="t-sub">Weakest first. Arrows compare with your last attempt at this quiz.</p>
+          <div id="t-list"></div>
+          <div class="copyrow">
+            <button type="button" class="btn ghost" id="btn-copy">Copy weak topics for Claude</button>
+            <span class="copied" id="copied" hidden>Copied — paste it into chat next time you ask for a quiz</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-retry-wrong">Redo the ones I missed</button>
+          <button type="button" class="btn ghost" id="btn-retry-bm" hidden>Redo my bookmarked</button>
+          <button type="button" class="btn ghost" id="btn-restart">Start over</button>
+        </div>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <div class="finish">
+      <button type="button" class="btn" id="btn-finish">Submit and see my score</button>
+      <p class="foot" id="finish-note"></p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const QUIZ = {"id": "cb1131finaltut58", "label": "Tutorials 5-8", "n_opts": 5, "title": "CB1131 Final Practice: Tutorials 5-8", "eyebrow": "CB1131 · Biomolecular Engineering · Tutorials 5 to 8", "heading": "Tutorials 5-8: Every Question", "sub": "Every question from Tutorials 5 to 8 (signalling, glycolysis, fatty acids, citric acid cycle): 26 MCQs, 8 fill-ins and 12 written answers, with the tutorial answer key.", "sources": ["Tutorial 5 Q&A (Signalling)", "Tutorial 6 Q&A (Glycolysis)", "Tutorial 7 Q&A (Glycolysis regulation, Fatty acids)", "Tutorial 8 Q&A (Citric acid cycle, Electron transport)"], "questions": [{"type": "short", "topic": "Cell signalling", "src": "Tutorial 5 Q1", "q": "What would happen if the G protein that interacts with the glucagon receptor were mutated so that it had lost its GTPase activity?", "points": ["The Gα subunit normally hydrolyses GTP itself, switching to the inactive GDP-bound form", "A Gα subunit with no GTPase activity cannot convert bound GTP to GDP, so it stays active", "It keeps inducing cAMP production and the cell responses that cAMP triggers"], "model": "Gα normally switches itself off by hydrolysing GTP to GDP. A mutant with no GTPase activity cannot do this, so it stays active. It keeps inducing cAMP production, and the responses that cAMP triggers continue."}, {"type": "short", "topic": "Cell signalling", "src": "Tutorial 5 Q2", "q": "Why does a nonhydrolyzable GTP analogue stimulate adenylyl cyclase for a prolonged period, while normal GTP does so only transiently?", "points": ["Gα has intrinsic GTP hydrolysis that converts it to the inactive GDP-bound form", "When GTP is hydrolysed to GDP, stimulation of adenylyl cyclase ends", "The analogue cannot be hydrolysed, so Gα keeps stimulating the enzyme for much longer"], "model": "Gα hydrolyses normal GTP to GDP, which ends its stimulation of adenylyl cyclase. A nonhydrolyzable analogue cannot be broken down. Gα therefore stays active and keeps stimulating the enzyme for a much longer time."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q3", "q": "GTP-binding proteins are also known as _______.", "opts": ["GCPRs", "G proteins", "coupled receptors", "GBPs", "GTPBPs"], "ans": 1, "why": "GTP-binding proteins are called G proteins."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q4", "q": "Place the events in order: 1 Activation of one or more cellular signalling proteins; 2 Dissociation of Gα from the G protein complex; 3 Production of a second messenger such as cAMP; 4 Replacement of GDP by GTP on Gα after interaction with an activated GPCR; 5 Conformational change in Gα lowering its affinity for Gβγ; 6 Gα with its attached GTP activates an effector such as adenylyl cyclase.", "opts": ["4 - 5 - 2 - 6 - 3 - 1", "5 - 4 - 2 - 6 - 3 - 1", "4 - 6 - 2 - 5 - 3 - 1", "4 - 5 - 2 - 3 - 1 - 6", "1 - 5 - 2 - 4 - 3 - 6"], "ans": 0, "why": "The activated receptor first makes Gα swap GDP for GTP (4). Gα changes shape and loses affinity for Gβγ (5), then dissociates (2). Gα-GTP activates the effector (6), a second messenger such as cAMP is made (3), and signalling proteins are activated (1)."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q5", "q": "Sometimes an enzyme is activated by a receptor and brings about the cellular response by generating a second messenger. Such an enzyme is called a(n) __________.", "opts": ["activator", "effector", "affector", "refractor", "generator"], "ans": 1, "why": "An enzyme switched on by the receptor-G protein that makes the second messenger is called an effector."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q6", "q": "What is the response of a receptor to the binding of a ligand to its extracellular surface?", "opts": ["It denatures.", "It relays a signal across the membrane to its cytoplasmic domain at the inner surface.", "It relays a signal along the membrane to its extracellular domain at the outer surface.", "It flips through the membrane.", "It dissociates immediately from the ligand."], "ans": 1, "why": "Ligand binding changes the receptor's shape, and the signal is relayed across the membrane to the cytoplasmic domain."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q7", "q": "At which site do virtually all of the signals that regulate the activities in which a cell is engaged originate?", "opts": ["at the cell surface", "in the nucleus", "in the nucleolus", "in the endoplasmic reticulum", "in the cell wall"], "ans": 0, "why": "Most regulating signals begin at the cell surface, where extracellular messengers meet their receptors."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q8", "q": "The overall process in which information carried by extracellular messenger molecules is translated into changes inside the cell is called __________.", "opts": ["signal digestion", "signal destruction", "signal interaction", "signal transduction", "signal induction"], "ans": 3, "why": "Signal transduction turns an outside signal into an internal response."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q9", "q": "If the receptor is degraded along with its ligand after internalization, what is the effect on the cell's ability to respond to a hormone?", "opts": ["The response is enhanced.", "The cell has increased sensitivity to subsequent stimuli.", "The cell has decreased sensitivity to subsequent stimuli.", "The cell shows no change in responsiveness to subsequent stimuli.", "None of the above"], "ans": 2, "why": "Losing the receptor means fewer receptors are left on the surface, so the cell responds less to later stimuli."}, {"type": "mcq", "topic": "Cell signalling", "src": "Tutorial 5 Q10", "q": "Where is the guanine nucleotide-binding site of the G protein located?", "opts": ["on the Gα subunit", "on the Gβ subunit", "on the Gγ subunit", "on the Gβγ subunit", "on all three subunits"], "ans": 0, "why": "GTP and GDP bind to the Gα subunit. This is why the course focuses on Gα."}, {"type": "math", "topic": "Metabolism", "src": "Tutorial 6 Q1", "q": "_______ is the process by which nutrients are degraded in order to salvage their components and/or to generate energy.", "answer": "catabolism", "alt": ["catabolism", "Catabolism"], "steps": ["Breaking nutrients down for parts or energy is catabolism."]}, {"type": "math", "topic": "Metabolism", "src": "Tutorial 6 Q2", "q": "The reactants, intermediates, and products of metabolism are all referred to as _______.", "answer": "metabolites", "alt": ["metabolites", "metabolite"], "steps": ["They are all called metabolites."]}, {"type": "math", "topic": "Glycolysis", "src": "Tutorial 6 Q3", "q": "Glucose is converted to _______ in skeletal muscle under anaerobic conditions.", "answer": "lactate", "alt": ["lactate", "lactic acid"], "steps": ["Animal cells reduce pyruvate to lactate when oxygen is short."]}, {"type": "math", "topic": "Glycolysis", "src": "Tutorial 6 Q4", "q": "Glycolysis produces a net of _______ ATP.", "answer": 2, "alt": ["two", "2"], "steps": ["4 ATP are produced and 2 are consumed, so the net is 2 ATP."]}, {"type": "math", "topic": "Glycolysis", "src": "Tutorial 6 Q5", "q": "_______ catalyzes the transfer of a phosphoryl group from ATP to glucose.", "answer": "hexokinase", "alt": ["hexokinase", "Hexokinase"], "steps": ["Hexokinase makes glucose-6-phosphate, which traps glucose inside the cell."]}, {"type": "math", "topic": "Glycolysis", "src": "Tutorial 6 Q6", "q": "The enzymes that catalyze glycolysis are located in the _______.", "answer": "cytosol", "alt": ["cytosol", "Cytosol", "cytoplasm"], "steps": ["Glycolysis happens in the cytosol."]}, {"type": "math", "topic": "Regulation", "src": "Tutorial 6 Q7", "q": "Phosphofructokinase is allosterically inhibited by high concentrations of _______.", "answer": "ATP", "alt": ["ATP", "atp"], "steps": ["High ATP means the cell has enough energy, so PFK slows glycolysis."]}, {"type": "math", "topic": "Glycolysis", "src": "Tutorial 6 Q8", "q": "In alcoholic fermentation, acetaldehyde is produced by the decarboxylation of _______.", "answer": "pyruvate", "alt": ["pyruvate", "Pyruvate"], "steps": ["Pyruvate loses CO2 to give acetaldehyde, which is then reduced to ethanol."]}, {"type": "mcq", "topic": "Glycolysis", "src": "Tutorial 6 Q9", "q": "Which is the net equation of glycolysis as it occurs in aerobic cells such as brain cells?", "opts": ["Glucose + 2 ATP -> 2 lactate + 2 ADP + 2 Pi", "Glucose + 2 ADP + 2 Pi + 2 NAD+ -> 2 pyruvate + 2 ATP + 2 NADH + 4 H+", "Glucose + 2 ADP + 2 Pi -> 2 lactate + 2 ATP + 2 H+", "Glucose + 2 ADP + 2 Pi -> 2 CH3CH2OH + 2 CO2 + 2 ATP", "Glucose + 2 ADP + 2 Pi + 2 NAD+ -> 2 lactate + 2 ATP + 2 NADH + 4 H+"], "ans": 1, "why": "In aerobic cells glycolysis ends at pyruvate, using NAD+ and giving 2 ATP and 2 NADH. Lactate and ethanol appear only in fermentation."}, {"type": "mcq", "topic": "Glycolysis", "src": "Tutorial 6 Q10", "q": "In which of the following metabolic conversions is ATP \"consumed\" during glycolysis?", "opts": ["1,3-Bisphosphoglycerate -> 3-phosphoglycerate", "Glucose -> glucose-6-phosphate", "2-Phosphoglycerate -> 3-phosphoglycerate", "Fructose-1,6-bisphosphate -> dihydroxyacetone phosphate + glyceraldehyde-3-phosphate", "Glucose-6-phosphate -> fructose-6-phosphate"], "ans": 1, "why": "Hexokinase uses ATP to make glucose-6-phosphate, so ATP is consumed there. The other listed steps do not use ATP."}, {"type": "mcq", "topic": "Glycolysis", "src": "Tutorial 6 Q11", "q": "In skeletal muscle cells, the NADH produced by glycolysis under anaerobic conditions (vigorous exercise) is regenerated to NAD+ by the conversion of:", "opts": ["acetaldehyde -> ethanol", "lactate -> pyruvate", "phosphoenolpyruvate -> pyruvate", "pyruvate -> lactate", "glyceraldehyde-3-phosphate -> 1,3-bisphosphoglycerate"], "ans": 3, "why": "Reducing pyruvate to lactate oxidises NADH back to NAD+, so glycolysis can continue."}, {"type": "short", "topic": "Glycolysis", "src": "Tutorial 6 Q12", "q": "NAD+ is required for the oxidative step of glycolysis. Briefly discuss how NAD+ is regenerated from NADH under aerobic and anaerobic conditions in skeletal muscle.", "points": ["Under aerobic conditions the electrons of NADH pass to the mitochondrial membrane (electron transport)", "Under anaerobic conditions the electrons of NADH are transferred to pyruvate to form lactate", "So NAD+ is regenerated in both conditions"], "model": "With oxygen, the electrons of NADH are passed on at the mitochondrial membrane. Without oxygen, NADH gives its electrons to pyruvate, forming lactate. NAD+ is regenerated either way, so glycolysis can keep going."}, {"type": "short", "topic": "Pentose phosphate pathway", "src": "Tutorial 6 Q13", "q": "The pentose phosphate pathway can be reconnected to glycolysis. What are the conditions?", "points": ["R5P is used as the ribose in new nucleic acids", "New nucleic acids are needed in dividing cells", "R5P is connected back to glycolysis in non-dividing cells"], "model": "R5P supplies the ribose for new nucleic acids, which dividing cells need. In non-dividing cells that demand is absent, so R5P is connected back into glycolysis."}, {"type": "mcq", "topic": "Regulation", "src": "Tutorial 7 Part II Q1(1)", "q": "One product of glycolysis under aerobic or anaerobic conditions is _______.", "opts": ["ATP", "hypoglycemia", "galactosemia", "pyruvate decarboxylase", "thiamine pyrophosphate"], "ans": 0, "why": "Glycolysis makes ATP, whether or not oxygen is present. The others are a condition, a disease, an enzyme and a cofactor."}, {"type": "mcq", "topic": "Regulation", "src": "Tutorial 7 Part II Q1(2)", "q": "The coenzyme _______ is the oxidizing agent in glycolysis.", "opts": ["NAD+", "thiamine pyrophosphate", "pyruvate", "ATP", "pentose phosphate"], "ans": 0, "why": "NAD+ accepts the electrons in the GAPDH step and becomes NADH."}, {"type": "mcq", "topic": "Regulation", "src": "Tutorial 7 Part II Q1(3)", "q": "The enzyme _______ is the major control point for glycolysis in muscle.", "opts": ["phosphofructokinase", "fructose-1,6-bisphosphatase", "pyruvate decarboxylase", "NAD+", "thiamine pyrophosphate"], "ans": 0, "why": "PFK is the main control point. ATP inhibits it, and PFK2/F2,6P also regulates it."}, {"type": "mcq", "topic": "Pentose phosphate pathway", "src": "Tutorial 7 Part II Q1(4)", "q": "NADPH used in lipid biosynthesis is produced by the _______ pathway.", "opts": ["pentose phosphate", "glycolysis", "beta-oxidation", "citric acid cycle", "fermentation"], "ans": 0, "why": "The pentose phosphate pathway regenerates NADPH for anabolism, for example fatty acid synthesis."}, {"type": "mcq", "topic": "Regulation", "src": "Tutorial 7 Part II Q1(5)", "q": "The enzyme _______ participates in a regulatory substrate cycle with phosphofructokinase.", "opts": ["fructose-1,6-bisphosphatase", "pyruvate decarboxylase", "hexokinase", "pyruvate kinase", "GAPDH"], "ans": 0, "why": "PFK makes fructose-1,6-bisphosphate and fructose-1,6-bisphosphatase turns it back into F6P. Together they form a substrate cycle."}, {"type": "mcq", "topic": "Metabolism", "src": "Tutorial 7 Part II Q2", "q": "The central pathways for fuel metabolism in mammals converge on the molecules:", "opts": ["DNA and RNA.", "pyruvate and acetyl-CoA.", "cAMP and ATP.", "lipids and glucose.", "none of the above"], "ans": 1, "why": "Fuel pathways converge on pyruvate and acetyl-CoA, which feed the citric acid cycle."}, {"type": "mcq", "topic": "Glycolysis", "src": "Tutorial 7 Part II Q3", "q": "The metabolic fate(s) of glucose-6-phosphate include:", "opts": ["glucose release to blood", "ribose-5-phosphate", "glycolysis", "A and B", "A, B and C"], "ans": 4, "why": "G6P is a branch point. It can be converted back to glucose for release to blood, go into the pentose phosphate pathway for ribose-5-phosphate, or enter glycolysis. All three are correct."}, {"type": "mcq", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q1(1)", "q": "Lipoproteins formed in the intestinal mucosal cells are _______.", "opts": ["HDL", "chylomicrons", "cholesterol", "albumin", "flavin"], "ans": 1, "why": "Chylomicrons are the lipoproteins made in intestinal mucosal cells."}, {"type": "mcq", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q1(2)", "q": "In the circulation, free fatty acids bind to _______.", "opts": ["albumin", "HDL", "chylomicrons", "cholesterol", "flavin"], "ans": 0, "why": "Free fatty acids travel bound to serum albumin."}, {"type": "mcq", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q1(3)", "q": "Fatty acid synthesis requires the initiating molecules acetyl-CoA and _______.", "opts": ["malonyl-CoA", "propionyl-CoA", "phosphopantetheine", "ATP", "DHAP"], "ans": 0, "why": "Acetyl-CoA is inert, so it is activated to malonyl-CoA to start fatty acid synthesis."}, {"type": "short", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q2", "q": "Both fatty acid oxidation and glucose oxidation by glycolysis form large amounts of ATP. Explain in two sentences why a cell preparation with all the needed enzymes cannot make ATP when a fatty acid or glucose is added, unless a little ATP is also added.", "points": ["A fatty acid cannot be oxidised until it has been activated using ATP", "The first phase of glycolysis also needs ATP", "So neither beta-oxidation nor glycolysis can produce ATP unless some ATP is available first"], "model": "A fatty acid must be activated using ATP before it can be oxidised, and the first phase of glycolysis also uses ATP. So neither beta-oxidation nor glycolysis can make any ATP unless some ATP is available to start them."}, {"type": "short", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q3", "q": "During fatty acid synthesis, explain in one sentence why condensing an acetyl group with a malonyl group is required, whereas condensing two acetyl groups would be unfavourable.", "points": ["Removal of CO2 from malonyl-ACP", "creates a reactive intermediate that can react with the inert acetyl group"], "model": "Removing CO2 from malonyl-ACP creates a reactive intermediate that can react with the inert acetyl group."}, {"type": "short", "topic": "Fatty acids", "src": "Tutorial 7 Lipid Q4", "q": "In one sentence, describe the system required to transport fatty acyl-CoA into mitochondria.", "points": ["Fatty acyl-CoA is shuttled into the mitochondria", "using the carnitine transport system"], "model": "Fatty acyl-CoA is shuttled into the mitochondria by the carnitine transport system."}, {"type": "short", "topic": "Citric acid cycle", "src": "Tutorial 8 Q1", "q": "How many electrons are transferred from one acetyl group when it is converted to two carbon dioxide molecules in the citric acid cycle? Explain in no more than two sentences.", "points": ["The cycle produces 3 NADH and 1 FADH2", "Each coenzyme gains 2 electrons when reduced", "Reducing four coenzymes transfers a total of 8 electrons"], "model": "One turn of the cycle makes 3 NADH and 1 FADH2, and each coenzyme gains 2 electrons when it is reduced. Reducing four coenzymes therefore transfers 8 electrons in total."}, {"type": "short", "topic": "Citric acid cycle", "src": "Tutorial 8 Q2", "q": "In no more than two sentences, describe how the citric acid cycle is regulated.", "points": ["When ATP is high and the [NADH]/[NAD+] ratio is high, the cycle slows down", "In the opposite situation the cycle speeds up"], "model": "When ATP levels and the NADH/NAD+ ratio are high, the pace of the cycle decreases. In the opposite situation, with low ATP and a low ratio, the pace increases."}, {"type": "short", "topic": "Citric acid cycle", "src": "Tutorial 8 Q3", "q": "How many ATP equivalents are produced from the complete oxidation of one pyruvate to three CO2? Explain in no more than two sentences.", "points": ["Complete oxidation of one pyruvate gives 4 NADH, 1 FADH2 and 1 GTP", "So 4 x 3 + 2 + 1 = 15 ATP equivalents"], "model": "Complete oxidation of one pyruvate produces 4 NADH, 1 FADH2 and 1 GTP. That is 4 x 3 + 2 + 1 = 15 ATP equivalents."}, {"type": "short", "topic": "Oxidative phosphorylation", "src": "Tutorial 8 Q4", "q": "In no more than two sentences, explain the purpose and endpoint of the electron transport chain.", "points": ["Electron transport builds a proton gradient across the mitochondrial membrane", "The gradient is used to synthesise ATP", "Oxygen is the final recipient of the electrons"], "model": "Electron transport creates a proton gradient across the mitochondrial membrane, which drives the synthesis of ATP. Oxygen is the final recipient of the electrons."}, {"type": "short", "topic": "Oxidative phosphorylation", "src": "Tutorial 8 Q5", "q": "In no more than two sentences, explain the function of uncoupling agents.", "points": ["Uncoupling agents carry protons across the mitochondrial membrane", "This lets the proton gradient dissipate (leak)", "So the gradient's free energy cannot be harvested as ATP"], "model": "Uncoupling agents carry protons across the mitochondrial membrane, letting the proton gradient leak away. As a result, the free energy of the gradient cannot be harvested as ATP."}, {"type": "mcq", "topic": "Citric acid cycle", "src": "Tutorial 8 MCQ1", "q": "The reaction in which malate is oxidised to oxaloacetate is not thermodynamically favoured. It takes place because:", "opts": ["it is coupled to ATP hydrolysis in the cycle", "it involves substrate-level phosphorylation", "its product is used up by the next, favoured step", "it is coupled to a strong reduction", "it is driven directly by the proton gradient"], "ans": 2, "why": "The product, oxaloacetate, is continuously used in the next reaction of the cycle, which is thermodynamically favoured. That pulls the unfavourable step forward."}, {"type": "mcq", "topic": "Citric acid cycle", "src": "Tutorial 8 MCQ2", "q": "The citric acid cycle is part of aerobic metabolism even though oxygen does not appear in any of its reactions because:", "opts": ["NADH and FADH2 are reoxidised by an oxygen-linked chain", "reoxidising NADH and FADH2 makes large amounts of ATP", "the whole cycle takes place in the mitochondrion", "the cycle contains several oxidation reactions", "oxygen is consumed in its first reaction"], "ans": 0, "why": "The NADH and FADH2 made by the cycle are reoxidised in the electron transport chain, which is linked to oxygen. Without oxygen the coenzymes could not be regenerated."}, {"type": "mcq", "topic": "Oxidative phosphorylation", "src": "Tutorial 8 MCQ3", "q": "The final reduced species in the electron transport chain is:", "opts": ["O2", "H2O", "cytochrome c", "coenzyme Q", "NADH"], "ans": 1, "why": "Oxygen is the final electron acceptor, and it ends up reduced to water."}, {"type": "mcq", "topic": "Citric acid cycle", "src": "Tutorial 8 MCQ4", "q": "The product of the Krebs cycle that is essential for oxidative phosphorylation is _______.", "opts": ["NADPH and ATP", "acetyl-CoA", "CO2 and oxaloacetate", "NADH and FADH2", "NAD+ and FAD"], "ans": 3, "why": "NADH and FADH2 carry the electrons to the electron transport chain, where oxidative phosphorylation makes ATP."}, {"type": "mcq", "topic": "Citric acid cycle", "src": "Tutorial 8 MCQ5", "q": "A single molecule of glucose generates _______ molecules of acetyl-CoA, which enter the Krebs cycle.", "opts": ["4", "3", "2", "1", "6"], "ans": 2, "why": "Glucose gives two pyruvate, and each becomes one acetyl-CoA, so two acetyl-CoA enter the cycle."}]};
+const LS_KEY = "quizskill-" + QUIZ.id + "-best";
+const LS_FLAGS = "quizskill-" + QUIZ.id + "-flags";
+const LETTERS = ["A","B","C","D","E"];
+/* options that point at other options ("A and C", "All of the above") must never be shuffled */
+const COMBO_RE = /^\s*(?:all|none|both)\s+of\s+the\s+above\s*$|^\s*(?:[a-e]\s*,\s*)*[a-e]\s+and\s+[a-e]\s*(?:only)?\s*$/i;
+const isLocked = (q) => !!q.lock || (q.opts || []).some(o => COMBO_RE.test(o));
+const state = { mode:"practice", shuffle:true, order:[], recs:[], done:false, pool:[], bmPool:[],
+                flags:new Set(), t0:null, tFrozen:null, tTimer:null, now:0, io:null };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const typeOf = (q) => q.type || "mcq";
+const round1 = (n) => (Math.round(n*10)/10).toString();
+
+/* ---------- bookmarks (per question index, survive redo + reload) ---------- */
+function loadFlags(){
+  try {
+    const raw = localStorage.getItem(LS_FLAGS);
+    if (raw) state.flags = new Set(JSON.parse(raw).filter(i => Number.isInteger(i) && i >= 0 && i < QUIZ.questions.length));
+  } catch (e) { state.flags = new Set(); }
+}
+function saveFlags(){ try { localStorage.setItem(LS_FLAGS, JSON.stringify([...state.flags])); } catch (e) {} }
+const isFlagged = (qi) => state.flags.has(qi);
+function toggleFlag(qi){ state.flags.has(qi) ? state.flags.delete(qi) : state.flags.add(qi); saveFlags(); }
+loadFlags();
+
+/* ---------- stopwatch (counts up from Date.now() deltas) ---------- */
+const swText = (ms) => { const t = Math.floor(ms/1000); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
+function elapsed(){ return state.tFrozen !== null ? state.tFrozen : (state.t0 === null ? null : Date.now() - state.t0); }
+function swPaint(){ const ms = elapsed(); $("sw-t").textContent = swText(ms || 0); }
+function swStart(){
+  state.t0 = Date.now(); state.tFrozen = null; $("sw").hidden = false; swPaint();
+  clearInterval(state.tTimer); state.tTimer = setInterval(swPaint, 250);
+}
+function swStop(){
+  if (state.t0 !== null && state.tFrozen === null) state.tFrozen = Date.now() - state.t0;
+  clearInterval(state.tTimer); state.tTimer = null; swPaint();
+}
+function swReset(){ clearInterval(state.tTimer); state.tTimer = null; state.t0 = null; state.tFrozen = null; $("sw").hidden = true; }
+
+/* ---------- setup ---------- */
+function shuffled(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+function buildOrder(indices){
+  const base = state.shuffle ? shuffled(indices) : indices.slice();
+  return base.map(qi => {
+    const q = QUIZ.questions[qi];
+    const n = typeOf(q) === "mcq" ? q.opts.length : 0;
+    const idx = [...Array(n).keys()];
+    return { qi, map: (n && state.shuffle && !isLocked(q)) ? shuffled(idx) : idx };
+  });
+}
+function newRec(q){
+  const t = typeOf(q);
+  if (t === "short") return { t:"short", text:"", revealed:false, pts:(q.points||[]).map(()=>false), marks:null };
+  if (t === "math")  return { t:"math", val:"", checked:false, ok:false };
+  return { t:"mcq", d:null };
+}
+
+const slotAt = (n) => state.order[n];
+const qAt = (n) => QUIZ.questions[state.order[n].qi];
+
+function marksAt(n){
+  const rec = state.recs[n], q = qAt(n);
+  if (rec.t === "mcq")   return (rec.d !== null && slotAt(n).map[rec.d] === q.ans) ? 1 : 0;
+  if (rec.t === "short") return rec.marks === null ? 0 : rec.marks;
+  return rec.ok ? 1 : 0;
+}
+function resolved(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq")   return rec.d !== null;
+  if (rec.t === "short") return rec.revealed && rec.marks !== null;
+  return rec.checked;
+}
+function attempted(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq")   return rec.d !== null;
+  if (rec.t === "short") return rec.text.trim().length > 0 || rec.marks !== null;
+  return rec.val.trim().length > 0;
+}
+/* is feedback visible on this card? */
+const shown = (n) => state.done || (state.mode === "practice" && resolvedOrLocked(n));
+function resolvedOrLocked(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq") return rec.d !== null;
+  if (rec.t === "short") return rec.revealed;
+  return rec.checked;
+}
+
+function mathOk(q, raw){
+  const s = String(raw).trim();
+  if (!s) return false;
+  const alts = (q.alt || []).map(a => String(a).toLowerCase().trim());
+  if (alts.includes(s.toLowerCase())) return true;
+  const v = parseFloat(s.replace(/,/g,""));
+  const target = parseFloat(q.answer);
+  if (!isFinite(v) || !isFinite(target)) return String(q.answer).toLowerCase().trim() === s.toLowerCase();
+  const tol = (q.tol !== undefined && q.tol !== null) ? Math.abs(Number(q.tol)) : Math.max(Math.abs(target) * 0.01, 1e-9);
+  return Math.abs(v - target) <= tol;
+}
+
+/* ---------- card bodies ---------- */
+function bodyMcq(n, q, rec){
+  const show = shown(n);
+  const opts = slotAt(n).map.map((orig, d) => {
+    let cls = "ans";
+    if (show){
+      if (orig === q.ans) cls += " right";
+      else if (d === rec.d) cls += " wrong";
+      else cls += " dim";
+    } else if (d === rec.d) cls += " sel";
+    return '<button type="button" class="' + cls + '" data-d="' + d + '"' + (show ? " disabled" : "") + '>' +
+             '<span class="key">' + LETTERS[d] + '</span><span>' + fmt(q.opts[orig]) + '</span></button>';
+  }).join("");
+  let out = '<div class="answers">' + opts + '</div>';
+  if (show){
+    const ok = marksAt(n) === 1;
+    const verdict = rec.d === null ? "✗ Not answered" : (ok ? "✓ Correct" : "✗ Not quite");
+    out += '<div class="why"><div class="verdict ' + (ok ? "ok" : "no") + '">' + verdict + '</div><p>' + fmt(q.why) + '</p></div>';
+  }
+  return out;
+}
+
+function bodyShort(n, q, rec){
+  const open = rec.revealed || state.done;
+  let out = '<textarea class="field" data-sa placeholder="Three sentences or so — write it out properly, that is the whole point."' +
+            (open ? " readonly" : "") + '>' + esc(rec.text) + '</textarea>';
+  if (!open){
+    if (state.mode === "exam") return out + '<p class="hint">Marked when you submit.</p>';
+    return out + '<p class="hint">Commit to an answer before you look — recognising the model answer is not the same as producing it.</p>' +
+           '<button type="button" class="btn ghost" data-reveal style="margin-top:12px">Show the model answer</button>';
+  }
+  out += '<div class="model"><h4>Model answer</h4><p>' + fmt(q.model) + '</p></div>';
+  if (q.points && q.points.length){
+    out += '<div class="marklabel">Tick every point you actually made</div><ul class="points">' +
+      q.points.map((pt, k) =>
+        '<li><button type="button" class="pt" data-pt="' + k + '" aria-pressed="' + (rec.pts[k] ? "true" : "false") + '">' +
+        '<span class="box">✓</span><span>' + fmt(pt) + '</span></button></li>').join("") + '</ul>';
+  }
+  const hit = rec.pts.filter(Boolean).length, all = rec.pts.length;
+  out += '<div class="marklabel">How did you do?' + (all ? ' · ' + hit + '/' + all + ' points covered' : '') + '</div>' +
+    '<div class="marker">' +
+      '<button type="button" data-m="1" aria-pressed="' + (rec.marks === 1) + '">Got it</button>' +
+      '<button type="button" data-m="0.5" aria-pressed="' + (rec.marks === 0.5) + '">Partly</button>' +
+      '<button type="button" data-m="0" aria-pressed="' + (rec.marks === 0) + '">Missed it</button>' +
+    '</div>';
+  if (rec.marks !== null && q.why) out += '<div class="why"><p>' + fmt(q.why) + '</p></div>';
+  return out;
+}
+
+function bodyMath(n, q, rec){
+  const locked = shown(n);
+  let out = '<div class="numrow">' +
+    '<input class="field" data-na type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="' +
+      esc(rec.val) + '"' + (locked ? " readonly" : "") + '>' +
+    (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') +
+    (locked || state.mode === "exam" ? '' : '<button type="button" class="btn" data-check>Check</button>') +
+  '</div>';
+  if (q.hint && !locked) out += '<p class="hint">' + fmt(q.hint) + '</p>';
+  if (!locked) return state.mode === "exam" ? out + '<p class="hint">Marked when you submit.</p>' : out;
+  out += '<div class="why"><div class="verdict ' + (rec.ok ? "ok" : "no") + '">' +
+         (rec.ok ? "✓ Correct" : "✗ Not quite — answer: " + esc(String(q.answer)) + (q.unit ? " " + esc(q.unit) : "")) + '</div>';
+  if (q.steps && q.steps.length) out += '<ol class="steps">' + q.steps.map(s => '<li>' + fmt(s) + '</li>').join("") + '</ol>';
+  if (q.why) out += '<p>' + fmt(q.why) + '</p>';
+  return out + '</div>';
+}
+
+function cardHTML(n){
+  const q = qAt(n), rec = state.recs[n], t = rec.t, fl = isFlagged(slotAt(n).qi);
+  let ncls = "qnum";
+  if (shown(n) && (t !== "short" || rec.marks !== null)){
+    const m = marksAt(n); ncls += m === 1 ? " ok" : (m > 0 ? " half" : " no");
+  }
+  const head = '<span class="' + ncls + '">Q' + (n+1) + '</span>' +
+    '<span class="chip topic">' + esc(q.topic) + '</span><span class="chip">' + esc(q.src) + '</span>' +
+    (t === "mcq" ? '' : '<span class="chip">' + (t === "math" ? "Calculation" : "Written") + '</span>') +
+    '<button type="button" class="bm-btn" data-bm aria-pressed="' + fl + '" title="Flag this question to review later">' +
+    '<span class="ic">' + (fl ? "★" : "☆") + '</span>Bookmark</button>';
+  const body = t === "mcq" ? bodyMcq(n,q,rec) : (t === "short" ? bodyShort(n,q,rec) : bodyMath(n,q,rec));
+  return '<div class="qhead">' + head + '</div><p class="qtext">' + fmt(q.q) + '</p>' + body;
+}
+
+function paintCard(n){
+  const el = $("qlist").children[n];
+  el.className = "card qcard" + (isFlagged(slotAt(n).qi) ? " bm" : "") + (state.done && !attempted(n) ? " unanswered" : "");
+  el.innerHTML = cardHTML(n);
+  const ta = el.querySelector("textarea[readonly]");
+  if (ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+}
+
+function renderAll(){
+  $("qlist").innerHTML = state.order.map((_, n) => '<article class="card qcard" id="q' + n + '" data-n="' + n + '"></article>').join("");
+  state.order.forEach((_, n) => paintCard(n));
+  watchCards();
+  renderBar();
+}
+
+/* ---------- top bar ---------- */
+function renderBar(){
+  $("ladder").innerHTML = state.order.map((_, n) => {
+    let cls = "rung";
+    if (shown(n) && resolved(n)){ const m = marksAt(n); cls += m === 1 ? " hit" : (m > 0 ? " part" : " miss"); }
+    else if (state.done) cls += " miss";
+    else if (attempted(n)) cls += " done";
+    if (n === state.now) cls += " now";
+    if (isFlagged(slotAt(n).qi)) cls += " bm";
+    return '<button type="button" class="' + cls + '" data-go="' + n + '" aria-label="Question ' + (n+1) + '"></button>';
+  }).join("");
+  const total = state.order.length;
+  const done = state.order.filter((_, n) => attempted(n)).length;
+  const score = state.order.reduce((s,_,n) => s + (resolved(n) ? marksAt(n) : 0), 0);
+  $("counter").innerHTML = state.done
+    ? '<b>' + round1(totalMarks()) + '</b>/' + total
+    : '<b>' + done + '</b>/' + total + (state.mode === "practice" ? ' · ' + round1(score) + ' marks' : ' answered');
+  const left = total - done;
+  $("finish-note").textContent = state.done ? "" :
+    (left ? left + " question" + (left === 1 ? "" : "s") + " still blank — they will count as wrong." : "All answered.");
+}
+
+function watchCards(){
+  if (state.io) state.io.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  state.io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ const n = +e.target.dataset.n; if (n !== state.now){ state.now = n; renderBar(); } }
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  [...$("qlist").children].forEach(c => state.io.observe(c));
+}
+
+/* ---------- interactions ---------- */
+$("qlist").addEventListener("click", (e) => {
+  const card = e.target.closest(".qcard"); if (!card) return;
+  const n = +card.dataset.n, rec = state.recs[n], q = qAt(n);
+  if (e.target.closest("[data-bm]")){ toggleFlag(slotAt(n).qi); paintCard(n); renderBar(); refreshBmPool(); return; }
+  const ans = e.target.closest("button.ans");
+  if (ans && !ans.disabled){ rec.d = +ans.dataset.d; }
+  else if (e.target.closest("[data-reveal]")){ rec.revealed = true; }
+  else if (e.target.closest("[data-check]")){ rec.checked = true; rec.ok = mathOk(q, rec.val); }
+  else if (e.target.closest("button.pt")){ const k = +e.target.closest("button.pt").dataset.pt; rec.pts[k] = !rec.pts[k]; }
+  else if (e.target.closest(".marker button")){ rec.marks = parseFloat(e.target.closest(".marker button").dataset.m); }
+  else return;
+  paintCard(n); renderBar();
+  if (state.done) paintScore();
+});
+$("qlist").addEventListener("input", (e) => {
+  const card = e.target.closest(".qcard"); if (!card) return;
+  const rec = state.recs[+card.dataset.n];
+  if (e.target.matches("[data-sa]")) rec.text = e.target.value;
+  if (e.target.matches("[data-na]")) rec.val = e.target.value;
+  renderBar();
+});
+$("qlist").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("[data-na]")){
+    e.preventDefault(); const b = e.target.closest(".qcard").querySelector("[data-check]"); if (b) b.click();
+  }
+});
+$("ladder").addEventListener("click", (e) => {
+  const r = e.target.closest("[data-go]"); if (!r) return;
+  $("q" + r.dataset.go).scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+/* ---------- finishing ---------- */
+const totalMarks = () => state.order.reduce((s,_,n) => s + marksAt(n), 0);
+
+function finish(){
+  state.order.forEach((_, n) => {
+    const rec = state.recs[n], q = qAt(n);
+    if (rec.t === "math" && !rec.checked){ rec.checked = true; rec.ok = mathOk(q, rec.val); }
+    if (rec.t === "short") rec.revealed = true;
+  });
+  state.done = true;
+  swStop();
+  state.order.forEach((_, n) => paintCard(n));
+  $("btn-finish").hidden = true;
+  $("scorebox").hidden = false;
+  recordAttempt();
+  paintScore(); renderBar();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function paintScore(){
+  const total = state.order.length, got = totalMarks(), pct = Math.round(got/total*100);
+  $("r-score").textContent = round1(got) + "/" + total;
+  const t = elapsed();
+  $("r-pct").textContent = pct + "% · " + QUIZ.label + (t !== null ? " · " + swText(t) : "");
+  $("r-verdict").textContent =
+    pct === 100 ? "Clean sweep. This one is exam-ready." :
+    pct >= 80 ? "Solid. Clear up the few below and move on." :
+    pct >= 60 ? "Halfway there — the explanations below are where the marks are." :
+    "Worth a second pass through the notes before redoing this.";
+  const unmarked = state.recs.filter(r => r.t === "short" && r.marks === null).length;
+  if (unmarked) $("r-verdict").textContent += " (" + unmarked + " written answer" + (unmarked === 1 ? "" : "s") + " still to self-mark below.)";
+  state.pool = [...new Set(state.order.filter((_, n) => marksAt(n) < 1).map(s => s.qi))];
+  $("btn-retry-wrong").disabled = state.pool.length === 0;
+  $("btn-retry-wrong").textContent = state.pool.length ? "Redo the " + state.pool.length + " I dropped marks on" : "Nothing to redo";
+  refreshBmPool();
+  paintTopics();
+  try {
+    const prevBest = parseFloat(localStorage.getItem(LS_KEY) || "0");
+    if (got > prevBest) localStorage.setItem(LS_KEY, String(got));
+  } catch (e) {}
+}
+function refreshBmPool(){
+  if (!state.done) return;
+  state.bmPool = [...new Set(state.order.map(s => s.qi).filter(isFlagged))];
+  $("btn-retry-bm").hidden = state.bmPool.length === 0;
+  $("btn-retry-bm").textContent = "Redo my " + state.bmPool.length + " bookmarked";
+  $("r-bm").textContent = state.bmPool.length ? "★ " + state.bmPool.length + " bookmarked for another look" : "";
+}
+
+function begin(indices){
+  state.order = buildOrder(indices);
+  state.recs = state.order.map(s => newRec(QUIZ.questions[s.qi]));
+  state.done = false; state.now = 0;
+  $("screen-start").hidden = true;
+  $("screen-quiz").hidden = false;
+  $("topbar").hidden = false;
+  $("scorebox").hidden = true;
+  $("btn-finish").hidden = false;
+  $("btn-finish").textContent = state.mode === "exam" ? "Submit and mark my answers" : "Finish and see my score";
+  renderAll();
+  swStart();
+  window.scrollTo(0,0);
+}
+
+function showStart(){
+  swReset();
+  if (state.io) state.io.disconnect();
+  $("screen-quiz").hidden = true;
+  $("topbar").hidden = true;
+  $("screen-start").hidden = false;
+  refreshBest();
+  window.scrollTo(0,0);
+}
+function refreshBest(){
+  let best = null;
+  try { const v = localStorage.getItem(LS_KEY); if (v !== null) best = parseFloat(v); } catch (e) {}
+  $("m-best").textContent = best === null ? "—" : round1(best) + "/" + QUIZ.questions.length;
+}
+function setMode(m){
+  state.mode = m;
+  $("mode-practice").setAttribute("aria-pressed", String(m === "practice"));
+  $("mode-exam").setAttribute("aria-pressed", String(m === "exam"));
+}
+
+(function initStart(){
+  const counts = QUIZ.questions.reduce((a,q) => { const t = typeOf(q); a[t] = (a[t]||0)+1; return a; }, {});
+  const names = { mcq:"MCQ", short:"written", math:"calculation" };
+  $("m-count").textContent = QUIZ.questions.length;
+  $("m-format").textContent = Object.keys(counts).map(k => counts[k] + " " + names[k]).join(" · ");
+  $("m-sources").innerHTML = QUIZ.sources.map(s => "<li>" + esc(s) + "</li>").join("");
+  refreshBest();
+})();
+
+$("mode-practice").addEventListener("click", () => setMode("practice"));
+$("mode-exam").addEventListener("click", () => setMode("exam"));
+$("opt-shuffle").addEventListener("click", (e) => {
+  state.shuffle = !state.shuffle;
+  e.currentTarget.setAttribute("aria-pressed", String(state.shuffle));
+});
+$("start-btn").addEventListener("click", () => begin([...Array(QUIZ.questions.length).keys()]));
+$("btn-finish").addEventListener("click", finish);
+$("btn-restart").addEventListener("click", showStart);
+$("btn-retry-wrong").addEventListener("click", () => { if (state.pool.length) begin(state.pool); });
+$("btn-retry-bm").addEventListener("click", () => { if (state.bmPool.length) begin(state.bmPool); });
+
+/* ---------- topic breakdown + history ---------- */
+const LS_HIST = "quizskill-" + QUIZ.id + "-topics";
+function loadHist(){ try { const h = JSON.parse(localStorage.getItem(LS_HIST) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+function saveHist(h){ try { localStorage.setItem(LS_HIST, JSON.stringify(h.slice(-20))); } catch (e) {} }
+function topicStats(){
+  const t = {};
+  state.order.forEach((_, n) => {
+    const k = qAt(n).topic || "General";
+    (t[k] = t[k] || { got:0, total:0 });
+    t[k].got += marksAt(n); t[k].total += 1;
+  });
+  return Object.keys(t).map(k => ({ topic:k, got:t[k].got, total:t[k].total, pct: t[k].got / t[k].total }))
+    .sort((a,b) => a.pct - b.pct || b.total - a.total);
+}
+function recordAttempt(){
+  const h = loadHist();
+  state.prevTopics = h.length ? h[h.length-1].topics : null;
+  h.push({ at: new Date().toISOString(), topics: {} });
+  saveHist(h);
+  state.histLen = h.length;
+}
+function paintTopics(){
+  const stats = topicStats(), h = loadHist();
+  if (state.histLen && h[state.histLen-1]){
+    h[state.histLen-1].topics = Object.fromEntries(stats.map(s => [s.topic, [s.got, s.total]]));
+    saveHist(h);
+  }
+  const prev = state.prevTopics;
+  $("t-list").innerHTML = stats.map(s => {
+    const pct = Math.round(s.pct*100), weak = s.pct < 0.7;
+    let tr = "";
+    if (prev && prev[s.topic]){
+      const p = prev[s.topic][0] / prev[s.topic][1];
+      tr = s.pct > p + 0.001 ? '<span class="tr up">▲</span>' : (s.pct < p - 0.001 ? '<span class="tr down">▼</span>' : '<span class="tr">=</span>');
+    }
+    const col = s.pct >= 0.7 ? "var(--good)" : (s.pct >= 0.4 ? "var(--mark)" : "var(--hot)");
+    return '<div class="trow"><div class="tname"><span>' + esc(s.topic) + '</span>' + (weak ? '<span class="flag">Weak</span>' : '') + '</div>' +
+      '<div class="tscore">' + round1(s.got) + '/' + s.total + ' · ' + pct + '%' + tr + '</div>' +
+      '<div class="tbar"><i style="width:' + Math.max(pct,3) + '%;background:' + col + '"></i></div></div>';
+  }).join("");
+  $("t-sub").textContent = prev ? "Weakest first. Arrows compare with your last attempt at this quiz." : "Weakest first. Next time you'll see whether each topic went up or down.";
+}
+function weakSummary(){
+  const stats = topicStats(), weak = stats.filter(s => s.pct < 0.7);
+  const missed = state.order.map((_, n) => n).filter(n => marksAt(n) < 1).map(n => "- " + qAt(n).q.replace(/`/g,"") + " [" + qAt(n).topic + "]");
+  return QUIZ.title + " — " + round1(totalMarks()) + "/" + state.order.length + "\n" +
+    "Weak topics: " + (weak.length ? weak.map(s => s.topic + " (" + round1(s.got) + "/" + s.total + ")").join(", ") : "none") + "\n" +
+    (missed.length ? "Questions I dropped marks on:\n" + missed.join("\n") : "");
+}
+$("btn-copy").addEventListener("click", async () => {
+  const text = weakSummary();
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  $("copied").hidden = false; setTimeout(() => { $("copied").hidden = true; }, 4000);
+});
+</script>
+</body></html>

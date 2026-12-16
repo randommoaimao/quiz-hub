@@ -1,0 +1,679 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}[hidden]{display:none!important}</style></head><body><title>CB1131 Final Practice: All Tutorial Questions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B0E1A; --surface:#121629; --surface-2:#181D35;
+  --ink:#E6E8F2; --ink-soft:#A3A8C3; --ink-faint:#6E7494;
+  --line:#222844; --line-strong:#323A5E;
+  --accent:#B4A5FF; --accent-soft:#221E45; --accent-ink:#120E2B;
+  --good:#5FD39A; --good-soft:#11291F;
+  --bad:#FF7A8A; --bad-soft:#331722;
+  --mark:#F2C66D;
+  --bm:#7DB4FF;
+  --hot:#E8456B;
+  --shadow:0 1px 0 rgba(255,255,255,.03) inset;
+  --r:10px;
+  --f-display:"Bricolage Grotesque","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-body:"Source Sans 3","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:64px}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:0 56px}
+code,.mono{font-family:var(--f-mono);font-size:.92em;letter-spacing:-.01em}
+code{background:var(--surface-2);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:4px}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot)}
+
+/* ---------- header ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:10px;display:flex;align-items:center;gap:14px}
+.ladder{display:flex;align-items:flex-end;gap:3px;flex:1;min-width:0;overflow:hidden;height:24px}
+.rung{width:6px;height:12px;border:0;padding:0;border-radius:1.5px;background:var(--line-strong);flex:0 0 auto;transition:height .18s ease,background .18s ease}
+.rung.done{background:var(--ink-faint)}
+.rung.hit{background:var(--good);height:20px}
+.rung.miss{background:var(--bad);height:20px}
+.rung.part{background:var(--mark);height:20px}
+.rung.now{outline:2px solid var(--accent);outline-offset:1px;height:24px}
+.rung.bm{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--bm)}
+.counter{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.counter b{color:var(--ink);font-weight:600}
+
+/* ---------- cards ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.stack{display:flex;flex-direction:column;gap:18px}
+
+/* ---------- start ---------- */
+.hero{padding-block:34px 8px}
+.hero h1{font-family:var(--f-display);font-size:clamp(30px,7vw,44px);line-height:1.04;font-weight:800;letter-spacing:-.02em;margin:10px 0 0;text-wrap:balance}
+.hero h1::after{content:"";display:block;width:48px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--hot),var(--accent));margin-top:14px}
+.hero .sub{color:var(--ink-soft);margin:10px 0 0;max-width:56ch}
+.meta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.meta-cell{background:var(--surface);padding:13px 15px}
+.meta-cell .k{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.meta-cell .v{font-family:var(--f-display);font-weight:700;font-size:clamp(16px,4.2vw,19px);margin-top:3px;font-variant-numeric:tabular-nums}
+.opts-row{display:flex;flex-direction:column;gap:10px}
+.switch{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.switch button{flex:1;background:var(--surface);border:0;padding:10px 12px;text-align:left;line-height:1.25}
+.switch button .t{font-weight:600;font-size:15px;display:block}
+.switch button .d{font-size:12.5px;color:var(--ink-faint);display:block;margin-top:2px}
+.switch button[aria-pressed="true"]{background:var(--accent-soft)}
+.switch button[aria-pressed="true"] .t{color:var(--accent)}
+.check{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);width:100%;text-align:left;font-size:15px}
+.check .box{width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:4px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:transparent}
+.check[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn{border:0;border-radius:8px;padding:14px 20px;font-weight:700;font-size:16px;background:var(--accent);color:var(--accent-ink);width:100%;font-family:var(--f-display);letter-spacing:.01em}
+.btn:hover{filter:brightness(1.07)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line-strong)}
+.btn.ghost:hover{background:var(--surface-2);filter:none}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn{width:auto;flex:1 1 180px}
+.srclist{font-size:13.5px;color:var(--ink-soft);border-left:2px solid var(--line-strong);padding-left:12px}
+.srclist li{margin:2px 0}
+.srclist ul{margin:4px 0;padding-left:16px}
+
+/* ---------- question list ---------- */
+.qlist{display:flex;flex-direction:column;gap:16px;margin-top:20px}
+.qcard{padding:20px}
+.qcard.unanswered{border-color:var(--mark);border-style:dashed}
+.qhead{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.qnum{font-family:var(--f-display);font-weight:800;font-size:15px;color:var(--hot);font-variant-numeric:tabular-nums}
+.qnum.ok{color:var(--good)} .qnum.no{color:var(--bad)} .qnum.half{color:var(--mark)}
+.chip{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-soft)}
+.chip.topic{background:var(--accent-soft);border-color:transparent;color:var(--accent)}
+.qtext{font-family:var(--f-display);font-weight:600;font-size:clamp(18px,4.2vw,21px);line-height:1.32;letter-spacing:-.01em;text-wrap:balance;margin:0}
+.answers{display:flex;flex-direction:column;gap:9px;margin-top:18px}
+.ans{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line-strong);border-radius:9px;padding:12px 14px;line-height:1.4;transition:background .12s ease,border-color .12s ease}
+.ans:hover:not(:disabled){border-color:var(--accent);background:var(--surface-2)}
+.ans .key{font-family:var(--f-mono);font-weight:600;font-size:13px;width:22px;height:22px;flex:0 0 auto;border-radius:5px;border:1px solid var(--line-strong);display:grid;place-items:center;margin-top:1px;color:var(--ink-soft)}
+.ans.sel{border-color:var(--accent);background:var(--accent-soft)}
+.ans.sel .key{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ans.right{border-color:var(--good);background:var(--good-soft)}
+.ans.right .key{background:var(--good);border-color:var(--good);color:var(--bg)}
+.ans.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.ans.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--bg)}
+.ans:disabled{cursor:default;opacity:1}
+.ans.dim{opacity:.55}
+.why{margin-top:16px;border-top:1px dashed var(--line-strong);padding-top:14px}
+.why .verdict{font-family:var(--f-display);font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.why .verdict.ok{color:var(--good)}
+.why .verdict.no{color:var(--bad)}
+.why p{margin:7px 0 0;font-size:15.5px;color:var(--ink-soft)}
+.finish{margin-top:22px}
+.foot{font-size:13px;color:var(--ink-faint);text-align:center;padding-top:6px}
+
+/* ---------- results ---------- */
+.scorecard{padding:26px 22px;text-align:center}
+.bigscore{font-family:var(--f-display);font-weight:800;font-size:58px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.pct{font-family:var(--f-mono);font-size:14px;color:var(--ink-soft);margin-top:8px}
+.verdictline{margin-top:14px;font-size:16px;color:var(--ink-soft);text-wrap:balance}
+.bmline{margin-top:10px;font-size:14px;color:var(--bm);font-weight:600}
+.scorehint{margin-top:10px;font-size:13.5px;color:var(--ink-faint)}
+
+/* ---------- written + numeric answers ---------- */
+.field{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line-strong);border-radius:9px;padding:12px 14px;margin-top:16px}
+.field:focus{outline:2.5px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+textarea.field{min-height:110px;resize:vertical;line-height:1.5}
+.numrow{display:flex;gap:10px;margin-top:16px;align-items:stretch;flex-wrap:wrap}
+.numrow .field{margin-top:0;flex:1 1 150px;font-family:var(--f-mono)}
+.numrow .btn{width:auto;flex:0 0 auto;padding-inline:20px}
+.unit{font-family:var(--f-mono);font-size:14px;color:var(--ink-faint);align-self:center}
+.hint{font-size:13.5px;color:var(--ink-faint);margin:8px 0 0}
+.model{background:var(--surface-2);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:13px 15px;margin-top:14px;font-size:15.5px}
+.model h4{font-family:var(--f-display);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 7px}
+.model p{margin:0;color:var(--ink-soft)}
+.points{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:7px}
+.points li{margin:0}
+.pt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:10px 13px;font-size:15px;line-height:1.4}
+.pt .box{width:17px;height:17px;border:1.5px solid var(--line-strong);border-radius:4px;flex:0 0 auto;display:grid;place-items:center;font-size:11px;color:transparent;margin-top:2px}
+.pt[aria-pressed="true"]{border-color:var(--good);background:var(--good-soft)}
+.pt[aria-pressed="true"] .box{background:var(--good);border-color:var(--good);color:var(--bg)}
+.marker{display:flex;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:14px}
+.marker button{flex:1;background:var(--surface);border:0;padding:11px 8px;font-weight:600;font-size:14.5px;line-height:1.2;text-align:center}
+.marker button[data-m="1"][aria-pressed="true"]{background:var(--good-soft);color:var(--good)}
+.marker button[data-m="0.5"][aria-pressed="true"]{background:color-mix(in srgb,var(--mark) 22%,transparent);color:var(--mark)}
+.marker button[data-m="0"][aria-pressed="true"]{background:var(--bad-soft);color:var(--bad)}
+.marklabel{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin-top:16px}
+.steps{margin:10px 0 0;padding-left:20px;font-size:15.5px;color:var(--ink-soft)}
+.steps li{margin:5px 0}
+
+/* ---------- bookmark + stopwatch ---------- */
+.bm-btn{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--bm);background:transparent;color:var(--bm);line-height:1.4}
+.bm-btn:hover{background:color-mix(in srgb,var(--bm) 12%,transparent)}
+.bm-btn[aria-pressed="true"]{background:var(--bm);border-color:var(--bm);color:var(--bg)}
+.bm-btn .ic{font-size:11px;line-height:1}
+.qcard.bm{box-shadow:var(--shadow),inset 3px 0 0 var(--bm)}
+.sw{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.sw svg{width:13px;height:13px;flex:0 0 auto;color:var(--hot)}
+.topics{padding:20px 22px;text-align:left}
+.sec-title{font-family:var(--f-display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);margin:0 0 4px}
+.sec-sub{font-size:13.5px;color:var(--ink-faint);margin:0 0 14px}
+.trow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.trow:first-of-type{border-top:0}
+.tname{font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;min-width:0}
+.tname .flag{font-family:var(--f-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--hot) 18%,transparent);color:var(--hot)}
+.tscore{font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tscore .tr{margin-left:6px}
+.tscore .up{color:var(--good)} .tscore .down{color:var(--bad)}
+.tbar{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;border-radius:3px}
+.copyrow{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.copyrow .btn{width:auto;flex:1 1 200px;font-size:15px;padding:12px 16px}
+.copied{font-size:13px;color:var(--good)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<div class="topbar" id="topbar" hidden>
+  <div class="topbar-in">
+    <div class="ladder" id="ladder" aria-label="Jump to question"></div>
+    <div class="counter" id="counter"></div>
+    <div class="sw" id="sw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9.5V13l2.3 2.3M9.5 2h5"></path></svg><span id="sw-t">0:00</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- START -->
+  <section id="screen-start">
+    <div class="hero">
+      <div class="eyebrow">CB1131 · Biomolecular Engineering · Tutorials 2, 3 and 4</div>
+      <h1>Tutorials 2-4: Every Question</h1>
+      <p class="sub">All 71 questions from Tutorials 2, 3 and 4 (62 MCQs and 9 written), with the tutorial answer key. Written answers are marked against the tutorial model points.</p>
+    </div>
+    <div class="stack" style="margin-top:22px">
+      <div class="meta-grid">
+        <div class="meta-cell"><div class="k">Questions</div><div class="v" id="m-count">—</div></div>
+        <div class="meta-cell"><div class="k">Format</div><div class="v" id="m-format">—</div></div>
+        <div class="meta-cell"><div class="k">Best score</div><div class="v" id="m-best">—</div></div>
+      </div>
+      <div class="opts-row">
+        <div class="switch" role="group" aria-label="Mode">
+          <button type="button" id="mode-practice" aria-pressed="true"><span class="t">Practice</span><span class="d">Answer shown straight away</span></button>
+          <button type="button" id="mode-exam" aria-pressed="false"><span class="t">Exam</span><span class="d">Marked when you submit</span></button>
+        </div>
+        <button type="button" class="check" id="opt-shuffle" aria-pressed="true"><span class="box">✓</span><span>Shuffle questions and options</span></button>
+      </div>
+      <button type="button" class="btn" id="start-btn">Start quiz</button>
+      <div class="srclist">
+        <strong style="color:var(--ink);font-weight:600">Built from</strong>
+        <ul id="m-sources"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUIZ: every question on one scrolling page -->
+  <section id="screen-quiz" hidden>
+    <div id="scorebox" hidden style="margin-top:20px">
+      <div class="stack">
+        <div class="card scorecard">
+          <div class="eyebrow">Score</div>
+          <div class="bigscore" id="r-score">0/0</div>
+          <div class="pct" id="r-pct"></div>
+          <div class="verdictline" id="r-verdict"></div>
+          <div class="bmline" id="r-bm"></div>
+          <div class="scorehint">Scroll down — every question now shows its answer and explanation.</div>
+        </div>
+        <div class="card topics" id="topics">
+          <p class="sec-title">Topics to work on</p>
+          <p class="sec-sub" id="t-sub">Weakest first. Arrows compare with your last attempt at this quiz.</p>
+          <div id="t-list"></div>
+          <div class="copyrow">
+            <button type="button" class="btn ghost" id="btn-copy">Copy weak topics for Claude</button>
+            <span class="copied" id="copied" hidden>Copied — paste it into chat next time you ask for a quiz</span>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn" id="btn-retry-wrong">Redo the ones I missed</button>
+          <button type="button" class="btn ghost" id="btn-retry-bm" hidden>Redo my bookmarked</button>
+          <button type="button" class="btn ghost" id="btn-restart">Start over</button>
+        </div>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+    <div class="finish">
+      <button type="button" class="btn" id="btn-finish">Submit and see my score</button>
+      <p class="foot" id="finish-note"></p>
+    </div>
+  </section>
+
+</div>
+
+<script>
+const QUIZ = {"id": "cb1131finaltut", "label": "Tutorials 2-4", "n_opts": 5, "title": "CB1131 Final Practice: All Tutorial Questions", "eyebrow": "CB1131 · Biomolecular Engineering · Tutorials 2, 3 and 4", "heading": "Tutorials 2-4: Every Question", "sub": "All 71 questions from Tutorials 2, 3 and 4 (62 MCQs and 9 written), with the tutorial answer key. Written answers are marked against the tutorial model points.", "sources": ["Tutorial 2 Q&A (Transcription, Translation)", "Tutorial 3 Q&A (Membranes, Cytoskeleton)", "Tutorial 4 Q&A (Replication, Cell Cycle)"], "questions": [{"type": "short", "topic": "Transcription", "src": "Tutorial 2 Q1", "q": "You discover a mutant organism that has difficulty transcribing an important gene. When transcription should occur, RNA polymerase has difficulty determining where to start. What DNA sequence is most likely responsible?", "points": ["Mutated nucleotides in the TATA box", "The mutation affects binding of TBP", "RNA polymerase cannot drive transcription without TBP bound to the TATA box"], "model": "The most likely culprit is the TATA box. Mutations there stop TBP from binding. Without TBP bound to the TATA box, RNA polymerase cannot work out where to start transcribing."}, {"type": "short", "topic": "Translation", "src": "Tutorial 2 Q2", "q": "The mRNA for a well-known secretory protein is placed in a test tube with everything needed for in vitro protein synthesis. The protein made is not the same as the purified secretory protein. What is the explanation?", "points": ["The signal peptide is removed from the N-terminal end in living systems", "The test tube has no RER, so the same signal peptide is not removed", "So the protein made in the cell differs in length from the test-tube protein"], "model": "In a living cell the signal peptide at the N-terminus is removed at the RER. A test tube has no RER, so the signal peptide stays on. The two proteins therefore differ in length."}, {"type": "short", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q3", "q": "If a codon for serine is 5'-AGC-3', what is the anticodon (5' to 3')? How would wobble affect this codon-anticodon interaction?", "points": ["Anticodon is 5'-GCU-3'", "By the wobble hypothesis this anticodon also recognises 5'-AGU-3'", "So the same tRNA can bring in serine for the codon 5'-AGU-3'"], "model": "The anticodon pairs antiparallel with the codon, so it is 5'-GCU-3'. Wobble at the third codon position lets it also pair with 5'-AGU-3'. One tRNA can therefore bring in serine for both codons."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q4", "q": "The two strands of the DNA double helix are characterized as being ________.", "opts": ["antiparallel", "complementary to each other", "identical to each other", "parallel", "A and B"], "ans": 4, "why": "The two strands run in opposite directions (antiparallel) and their sequences pair up (complementary). Both are true, so the combination is correct."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q5", "q": "The two chains of the DNA double helix are held together by ______.", "opts": ["hydrophobic interactions", "hydrophilic interactions", "van der Waals interactions", "H bonds", "A and C"], "ans": 3, "why": "Hydrogen bonds between complementary base pairs hold the two chains together."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q6", "q": "The phosphate group is on the ___ end of a polynucleotide and the hydroxyl group is found on the ____ end.", "opts": ["5', 3'", "3', 4'", "3', 5'", "5, 3", "5', 4'"], "ans": 0, "why": "A polynucleotide has a free phosphate at its 5' end and a free hydroxyl at its 3' end."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q7", "q": "The nitrogenous base attaches to the ____-carbon of the nucleotide's sugar.", "opts": ["1'", "2'", "3'", "5'", "1"], "ans": 0, "why": "The base is attached at the 1' carbon of the sugar."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q8", "q": "The phosphate group of a nucleotide is usually attached to the ___-carbon of the sugar.", "opts": ["1'", "2'", "3'", "5'", "5"], "ans": 3, "why": "The phosphate sits on the 5' carbon of the sugar."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q9", "q": "The two strands of the DNA double helix are characterized as being ________.", "opts": ["antiparallel", "complementary to each other", "identical to each other", "parallel", "A and B"], "ans": 4, "why": "The strands are antiparallel and complementary, so the combination is correct."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q10", "q": "What gives a DNA molecule its negative charge?", "opts": ["deoxyribose", "ribose", "phosphate groups", "chlorine ion", "adenine"], "ans": 2, "why": "The phosphate groups in the sugar-phosphate backbone carry the negative charge."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q11", "q": "H bonds individually are very weak, yet the strands of a DNA double helix can generally be separated only by very high temperatures approaching 100 C. How does the weakness of H bonds account for such a strong interaction?", "opts": ["H bond strength increases with the distance it covers.", "H bond strength decreases with the distance it covers.", "H bond strength is additive and the many H bonds holding the strands together make it stable.", "Four H bonds is enough to enhance the strength of the interactions of the two DNA strands.", "H bond strength is proportional to the molecular weights of the interacting molecules."], "ans": 2, "why": "The H bonds act together. Thousands of weak bonds add up to a very stable double helix. (In the tutorial file options 1 and 2 are identical; option 2 is reworded here so the options are distinct.)"}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q12", "q": "What statement below explains the uniform width of the DNA molecule along its entire width?", "opts": ["A purine nitrogenous base always pairs with another purine nitrogenous base.", "A pyrimidine nitrogenous base always pairs with another pyrimidine nitrogenous base.", "A pyrimidine nitrogenous base always pairs with a purine nitrogenous base.", "Repulsion between phosphate groups keeps the strands a uniform distance apart.", "Attraction between phosphate groups keeps the strands a uniform distance apart."], "ans": 2, "why": "Each base pair is one one-ring pyrimidine plus one two-ring purine, so every pair has the same width."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q13", "q": "________ refers to the fact that the sequence of one DNA strand specifies the sequence of the other strand in the double helix.", "opts": ["Indirectionality", "Complexity", "Complementarity", "Similarity", "Compulsivity"], "ans": 2, "why": "Complementarity means one strand's sequence fixes the other's."}, {"type": "mcq", "topic": "DNA structure", "src": "Tutorial 2 Q14", "q": "In what ways do RNAs differ from DNA?", "opts": ["RNAs often have nonstandard mismatched base pairs.", "RNAs often have modified nitrogenous bases.", "RNAs have an extra oxygen atom on the pentose sugar of their nucleotides.", "The nitrogenous bases of RNA are A, G, C and U instead of the A, G, C and T of DNA.", "All of the above"], "ans": 4, "why": "All four statements describe real differences between RNA and DNA, so the all-of-the-above option is correct."}, {"type": "mcq", "topic": "Transcription", "src": "Tutorial 2 Q15", "q": "Sequences of DNA that are similar and seen in association with genes in roughly the same location from gene to gene in bacteria are called ________. They are generally the most common version of such a conserved sequence, but some variation can occur from gene to gene.", "opts": ["familiar sequences", "conserved sequences", "consensus sequences", "avatars", "consensons"], "ans": 2, "why": "The most common version of a conserved sequence is called the consensus sequence."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q16", "q": "A tRNA has an anticodon with the sequence 3'-UAC-5'. What would be the sequence of the complementary codon? (Do not consider wobble.)", "opts": ["3'-UAC-5'", "3'-AUG-5'", "5'-AUG-3'", "5'-AUC-3'", "5'-ATG-3'"], "ans": 2, "why": "The codon pairs antiparallel with the anticodon: 3'-UAC-5' pairs with 5'-AUG-3'. RNA has U not T, so the form with T is wrong."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q17", "q": "The greatest similarities among codons specifying the same amino acid occur _________.", "opts": ["in the first two nucleotides of the triplet", "in the last two nucleotides of the triplet", "in the first and third nucleotides of the triplet", "in the third nucleotide of the triplet", "in the middle nucleotide of the triplet"], "ans": 0, "why": "Codons for one amino acid usually share the first two nucleotides and differ in the third."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q18", "q": "The greatest variability among codons specifying the same amino acid occurs _________.", "opts": ["in the first two nucleotides of the triplet", "in the last two nucleotides of the triplet", "in the first and third nucleotides of the triplet", "in the third nucleotide of the triplet", "in the middle nucleotide of the triplet"], "ans": 3, "why": "The third nucleotide is the most variable position, which is why it is the wobble position."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q19", "q": "What is the significance of the variability of the third nucleotide in a codon?", "opts": ["Each tRNA can recognize and bind its own codon.", "Each tRNA can recognize and bind its own amino acid.", "The same tRNA can recognize more than one codon.", "The same tRNA can recognize more than one anticodon.", "The same anticodon can recognize more than one amino acid."], "ans": 2, "why": "Because the third position is flexible, one tRNA can read more than one codon (wobble)."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q20", "q": "According to the rules of the wobble hypothesis, which codons could pair with the anticodon 3'-GGU-5'?", "opts": ["5'-CCA-3'", "3'-CCA-5'", "5'-CCG-3'", "5'-GGU-3'", "A and C"], "ans": 4, "why": "Anticodon 3'-GGU-5' pairs normally with 5'-CCA-3'. Wobble lets U pair with G at the third position, so 5'-CCG-3' also works. Both A and C are correct."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q21", "q": "According to the rules of the wobble hypothesis, which codons could pair with the anticodon 3'-ACG-5'?", "opts": ["5'-UGU-3'", "3'-UGC-5'", "5'-ACG-3'", "5'-UGC-3'", "A and D"], "ans": 4, "why": "3'-ACG-5' pairs normally with 5'-UGC-3' (D). Wobble lets G in the anticodon pair with U, so 5'-UGU-3' (A) also works. Both are correct."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q22", "q": "Which codon below usually serves as the initiation codon?", "opts": ["5'-AUG-3'", "5'-GUG-3'", "3'-AUG-5'", "3'-GUG-3'", "A and B"], "ans": 0, "why": "AUG, written 5' to 3', is the usual start codon. GUG is not the normal initiation codon in this course."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q23", "q": "How many codons normally code for amino acids?", "opts": ["3", "20", "64", "61", "40"], "ans": 3, "why": "64 codons exist. 61 specify amino acids and 3 are stop codons."}, {"type": "mcq", "topic": "Genetic code & wobble", "src": "Tutorial 2 Q24", "q": "How many codons normally do not code for amino acids?", "opts": ["3", "20", "64", "61", "40"], "ans": 0, "why": "Three codons (UAA, UAG, UGA) are stop codons and do not code for an amino acid."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q25", "q": "Which of the following is a termination codon in translation?", "opts": ["UGA", "UAA", "UCA", "UAG", "A, B and D"], "ans": 4, "why": "UGA, UAA and UAG are all stop codons. UCA codes for serine."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q26", "q": "Ribosomes are made of _______.", "opts": ["proteins", "lipids", "tRNA", "rRNA", "A and D"], "ans": 4, "why": "Ribosomes are made of rRNA and proteins."}, {"type": "mcq", "topic": "Transcription", "src": "Tutorial 2 Q27", "q": "The site on DNA to which RNA polymerases bind before initiating transcription is called the ______.", "opts": ["terminator", "operator", "promoter", "enhancer", "silencer"], "ans": 2, "why": "The promoter is where RNA polymerase binds to start transcription."}, {"type": "mcq", "topic": "Transcription", "src": "Tutorial 2 Q28", "q": "Proteins that help RNA polymerase recognize promoters are called __________.", "opts": ["transcription factors", "translation factors", "elongation factors", "proteases", "A and C"], "ans": 0, "why": "Transcription factors, such as TBP, help RNA polymerase find the promoter."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q29", "q": "What is the name of the molecular machine that translates the code stored in mRNAs?", "opts": ["lysosomes", "endosomes", "ribosomes", "ribotomes", "microsomes"], "ans": 2, "why": "Ribosomes read the mRNA and make the protein."}, {"type": "mcq", "topic": "Transcription", "src": "Tutorial 2 Q30", "q": "In what direction is mRNA produced?", "opts": ["3' to 5' direction", "5' to 3' direction", "N-terminal to C-terminal direction", "C-terminal to N-terminal direction", "N-terminal to 3' direction"], "ans": 1, "why": "Nucleic acids are always made 5' to 3', and the template is read 3' to 5'."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q31", "q": "In what direction is mRNA translated by a ribosome?", "opts": ["3' to 5' direction", "5' to 3' direction", "N-terminal to C-terminal direction", "C-terminal to N-terminal direction", "N-terminal to 3' direction"], "ans": 1, "why": "The ribosome reads the mRNA from its 5' end to its 3' end."}, {"type": "mcq", "topic": "Translation", "src": "Tutorial 2 Q32", "q": "In what direction is a polypeptide produced?", "opts": ["3' to 5' direction", "5' to 3' direction", "N-terminal to C-terminal direction", "C-terminal to N-terminal direction", "N-terminal to 3' direction"], "ans": 2, "why": "A polypeptide grows from its N-terminus to its C-terminus."}, {"type": "short", "topic": "Plasma membrane", "src": "Tutorial 3 Q1", "q": "On an inhospitable planet the seas are hydrophobic and organisms have hydrophobic cytoplasm. Their membranes are phospholipid bilayers. What is the most probable orientation of the phospholipids?", "points": ["The hydrophobic seas and cytoplasm are the opposite of our hydrophilic environment", "Phospholipids have hydrophilic heads and hydrophobic fatty acid tails", "So the heads face the middle of the bilayer and the tails face outward"], "model": "Here the environments are hydrophobic on both sides, which is the reverse of our cells. Phospholipids still have hydrophilic heads and hydrophobic tails. The heads tuck into the middle of the bilayer and the hydrophobic tails face outward."}, {"type": "short", "topic": "Vesicle trafficking", "src": "Tutorial 3 Q2", "q": "Small vesicles continually merge with the cell membrane. Treatments known to influence secretion of specific materials have no effect on this process. What type of secretion is occurring?", "points": ["The treatments affect regulated secretion", "Constitutive secretion is not affected by treatments that affect regulated secretion", "So constitutive secretion is occurring"], "model": "The treatments are known to affect regulated secretion. Constitutive secretion is continual and unregulated, so those treatments do not touch it. This must therefore be constitutive secretion."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q3", "q": "You suppress translation of a gene coding for a particular cytoplasmic motor protein in animals. Their mitochondria are dispersed throughout the cytoplasm. What do you conclude?", "opts": ["The mitochondria are fragile.", "The gene is itself responsible for positioning of the mitochondria within the cell.", "The motor protein encoded by the gene is responsible for positioning of the mitochondria within the cell.", "The motor protein degrades the mitochondria.", "The mitochondria denature the motor protein."], "ans": 2, "why": "Removing the motor protein, the gene's product, scatters the mitochondria. So the motor protein positions them. The gene acts only through the protein it makes."}, {"type": "mcq", "topic": "Plasma membrane", "src": "Tutorial 3 Q4", "q": "Which of the following is a function of the plasma membrane?", "opts": ["compartmentalization", "selectively permeable barrier", "protected environment for cellular activities", "helps cells respond to external stimuli", "All of the above"], "ans": 4, "why": "All four statements are functions of the plasma membrane."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q5", "q": "What kind of membrane protein penetrates into the hydrophobic part of the lipid bilayer?", "opts": ["integral protein", "cytoskeletal protein", "peripheral proteins", "B and C", "A and B"], "ans": 0, "why": "Integral proteins span or enter the hydrophobic core. Peripheral and cytoskeletal proteins do not."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q6", "q": "What kind of membrane protein is found entirely outside the bilayer on the extracellular or cytoplasmic surface, associated by noncovalent bonds?", "opts": ["integral protein", "internal peripheral protein", "external peripheral proteins", "B and C", "A and B"], "ans": 3, "why": "Peripheral proteins sit on the inner (cytoplasmic) or outer (extracellular) surface, so both B and C fit."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q7", "q": "What kind of proteins do not penetrate into the hydrophobic part of the lipid bilayer?", "opts": ["integral protein", "cytoskeletal protein", "TBP", "B and C", "A and B"], "ans": 3, "why": "Cytoskeletal proteins and TBP lie outside the bilayer. Integral proteins are the ones that penetrate it."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q8", "q": "What kind of membrane protein is found entirely outside the bilayer on the extracellular or cytoplasmic surface, associated by noncovalent bonds?", "opts": ["integral protein", "microtubule protein", "collagen", "B and C", "A and B"], "ans": 2, "why": "This follows the tutorial key. Of the options, collagen is the one that sits outside the bilayer; integral proteins penetrate it."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q9", "q": "What kind of membrane protein cannot be washed free of the membrane by a low ionic strength solution?", "opts": ["integral protein", "membrane receptor protein", "peripheral proteins", "B and C", "A and B"], "ans": 4, "why": "Integral proteins and membrane receptor proteins are embedded in the bilayer, so a low-salt wash cannot remove them. Peripheral proteins can be washed off."}, {"type": "mcq", "topic": "Membrane proteins", "src": "Tutorial 3 Q10", "q": "What kind of membrane protein is not at all embedded within the hydrophobic core of the lipid bilayer?", "opts": ["integral protein", "cytoplasmic protein", "peripheral proteins", "A and B", "B and C"], "ans": 4, "why": "Cytoplasmic proteins and peripheral proteins are not embedded in the hydrophobic core. Integral proteins are."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q11", "q": "Which type of cytoskeletal element is described as a solid structure composed of actin subunits?", "opts": ["microfilaments", "microtubules", "intermediate filaments", "All of the above", "macrofilaments"], "ans": 0, "why": "Microfilaments are solid and made of actin. Microtubules are hollow tubes of tubulin."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q12", "q": "The advantage of the type of structure displayed by cytoskeletal filaments is that _________.", "opts": ["it lends itself to rapid assembly and disassembly", "it is dependent upon and responsive to cellular activities", "it is tremendously stable", "A and C", "A and B"], "ans": 4, "why": "Cytoskeletal filaments assemble and disassemble quickly and respond to what the cell is doing. They are not extremely stable, so C is wrong."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q13", "q": "Which type of cytoskeletal element is described as a solid structure composed of actin subunits?", "opts": ["microfilaments", "microtubules", "intermediate filaments", "All of the above", "macrofilaments"], "ans": 0, "why": "Microfilaments are the solid actin-based elements."}, {"type": "mcq", "topic": "Cell cycle", "src": "Tutorial 3 Q14", "q": "The splitting of a parent cell into two daughter cells is called ______.", "opts": ["diakinesis", "cytokinesis", "mitosis", "meiosis", "cytomegaly"], "ans": 1, "why": "Cytokinesis is the division of the cytoplasm into two daughter cells."}, {"type": "mcq", "topic": "Organelles", "src": "Tutorial 3 Q15", "q": "Which structure is an extensive organelle with ribosomes attached to its cytosolic surface, made mostly of cisternae (flattened sacs)?", "opts": ["SER", "RER", "Golgi complex", "nucleus", "B and C"], "ans": 1, "why": "Ribosomes on the cytosolic surface make it the rough ER."}, {"type": "mcq", "topic": "Vesicle trafficking", "src": "Tutorial 3 Q16", "q": "Which of the following are pathways of vesicle trafficking through the cytoplasm that have been discovered?", "opts": ["biosynthetic pathway", "secretory pathway", "endocytic pathway", "hydrolytic pathway", "A, B and C"], "ans": 4, "why": "Biosynthetic, secretory and endocytic are real pathways. Hydrolytic pathway is an invented term."}, {"type": "mcq", "topic": "Vesicle trafficking", "src": "Tutorial 3 Q17", "q": "What word describes the synthesis and secretion of a substance from the cell in a continual, unregulated manner?", "opts": ["constitutive", "regulated", "conditional", "constantive", "regulative"], "ans": 0, "why": "Constitutive secretion is continual and unregulated."}, {"type": "mcq", "topic": "Vesicle trafficking", "src": "Tutorial 3 Q18", "q": "Along which pathway do materials or the membrane surface move into the cell from the outside to cytoplasmic compartments?", "opts": ["biosynthetic pathway", "secretory pathway", "endocytic pathway", "hydrolytic pathway", "A, B and C"], "ans": 2, "why": "The endocytic pathway brings material in from outside. The other two move material out or toward the membrane."}, {"type": "mcq", "topic": "Organelles", "src": "Tutorial 3 Q19", "q": "Which structure is an extensive organelle with no ribosomes attached to its cytosolic surface?", "opts": ["SER", "RER", "Golgi complex", "nucleus", "B and C"], "ans": 0, "why": "Without ribosomes on its surface it is the smooth ER."}, {"type": "mcq", "topic": "Plasma membrane", "src": "Tutorial 3 Q20", "q": "Why is glucose able to leave the liver cell while glucose-6-phosphate cannot?", "opts": ["The liver cell plasma membrane is permeable to glucose.", "The liver cell plasma membrane is impermeable to glucose.", "The liver cell plasma membrane is impermeable to glucose-6-phosphate.", "The liver cell plasma membrane is permeable to glucose-6-phosphate.", "A and C"], "ans": 4, "why": "The membrane lets glucose pass but not glucose-6-phosphate. This is also why phosphorylating glucose traps it inside the cell, so both A and C are correct."}, {"type": "mcq", "topic": "Organelles", "src": "Tutorial 3 Q21", "q": "Which of the proteins below is(are) not made on the RER?", "opts": ["cytoskeletal proteins", "soluble cytoplasmic proteins", "cytoplasmic enzymes", "antibodies", "A, B and C"], "ans": 4, "why": "Cytoskeletal, soluble cytoplasmic and cytoplasmic enzymes are made on free ribosomes. Antibodies are secretory proteins made on the RER."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q22", "q": "What is the cellular component that directs the movement of vesicles through the cytoplasm to the plasma membrane?", "opts": ["microfilaments", "microtubules", "vesicles themselves", "collagen", "membrane receptors"], "ans": 1, "why": "Microtubules form the tracks that guide vesicle movement."}, {"type": "mcq", "topic": "Cytoskeleton", "src": "Tutorial 3 Q23", "q": "What would happen to the movement of vesicles toward their target if a microtubule inhibitor were added to the cells?", "opts": ["The vesicles would disintegrate.", "The vesicles would move faster.", "Vesicle movement would slow or stop.", "Vesicles will shrink.", "Vesicles will swell."], "ans": 2, "why": "Without working microtubule tracks, vesicle movement slows or stops."}, {"type": "short", "topic": "DNA replication", "src": "Tutorial 4 Q1", "q": "What kind of enzyme would be needed to eliminate the necessity for bidirectional replication at the replication fork?", "points": ["Normal DNA polymerase synthesizes new DNA only in the 5' to 3' direction", "It cannot synthesize new DNA in the 3' to 5' direction", "A new polymerase would have to synthesize in both 5' to 3' and 3' to 5' directions"], "model": "Normal DNA polymerase can only add nucleotides 5' to 3', which is why the lagging strand is made discontinuously. An enzyme that could also synthesise 3' to 5' would remove that need."}, {"type": "short", "topic": "DNA replication", "src": "Tutorial 4 Q2", "q": "What is the major reason for the multiple initiation sites for DNA replication?", "points": ["DNA replication starts at origins of replication", "A single origin would be time-limiting for the whole genome", "More initiation sites speed up replication of the genome"], "model": "Replication starts at origins. One origin would take far too long to copy a whole genome, so many origins fire at once to speed it up."}, {"type": "short", "topic": "DNA replication", "src": "Tutorial 4 Q3", "q": "If a DNA polymerase were discovered that did not need a free 3'-hydroxyl group, which feature of DNA replication would be least likely to be needed?", "points": ["RNA primers pair with single-stranded DNA by sequence complementarity", "The primer provides the free 3'-OH that DNA polymerase needs to start", "RNA primers would not be needed"], "model": "RNA primers exist only to supply a free 3'-OH for DNA polymerase. If the polymerase no longer needed one, primers would not be needed."}, {"type": "short", "topic": "DNA replication", "src": "Tutorial 4 Q4", "q": "Would the presence of an RNA synthesis inhibitor be likely to interfere with replication?", "points": ["RNA primers are products of RNA synthesis", "They pair with single-stranded DNA and give a free 3'-OH", "An RNA synthesis inhibitor stops primers forming and so affects replication"], "model": "Yes. RNA primers are made by RNA synthesis and supply the free 3'-OH for DNA polymerase. An inhibitor stops primers forming, so DNA replication cannot begin properly."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q5", "q": "Which type of replication results in 2 duplexes, each made of one parental strand and one newly synthesized strand?", "opts": ["semiconservative replication", "conservative replication", "dispersive replication", "incisive replication", "reservative replication"], "ans": 0, "why": "Semiconservative replication gives two hybrid duplexes, each with one old and one new strand."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q6", "q": "What type of replication results in one duplex containing both parental strands and the other duplex containing two new strands?", "opts": ["semiconservative replication", "conservative replication", "dispersive replication", "incisive replication", "reservative replication"], "ans": 1, "why": "Conservative replication keeps the parental duplex intact and makes a completely new duplex."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q7", "q": "_________ are sites where the pair of replicated segments come together and join the nonreplicated segments.", "opts": ["Origins", "Replicons", "Replication forks", "Initiators", "Initiation forks"], "ans": 2, "why": "Replication forks are the Y-shaped junctions between replicated and unreplicated DNA."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q8", "q": "The DNA strand growing toward the replication fork grows ______ in a 5' to 3' direction as the fork advances, and is called the ________.", "opts": ["continuously, leading strand", "discontinuously, lagging strand", "continuously, lagging strand", "discontinuously, leading strand", "steadfastly, forthright strand"], "ans": 0, "why": "The leading strand is made continuously, following the fork."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q9", "q": "The DNA strand growing away from the replication fork grows _______ in a 5' to 3' direction and is called the ________.", "opts": ["continuously, leading strand", "discontinuously, lagging strand", "continuously, lagging strand", "discontinuously, leading strand", "faithfully, mediocre strand"], "ans": 1, "why": "The lagging strand is made in pieces, away from the fork."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q10", "q": "Replication moves out from the origin in ________ directions and is said to be ________.", "opts": ["opposite, unidirectional", "opposite, bidirectional", "three, bidirectional", "unique, unidirectional", "common, bidirectional"], "ans": 1, "why": "Two forks move out in opposite directions from each origin, so replication is bidirectional."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q11", "q": "Which of the following DNA molecules could not serve as an effective template for DNA synthesis?", "opts": ["an intact, linear, double-stranded DNA", "a single-stranded, circular DNA", "a partially double-stranded DNA", "A and B", "A, B and C"], "ans": 3, "why": "DNA polymerase needs a single-stranded template and a primer with a free 3'-OH. Intact double-stranded DNA has no single-stranded template region (A). A single-stranded circle has no primer (B). Only partially double-stranded DNA supplies both."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q12", "q": "The RNA primers that initiate replication are subsequently _____ and the resulting gap in the strand is _______ DNA and then sealed by _______.", "opts": ["filled in, removed by, DNA ligase", "removed, filled in with, DNA ligase", "removed, filled in with, RNA ligase", "chemically altered to DNA, excised, DNA ligase", "chemically altered to DNA, filled in with, DNA ligase"], "ans": 1, "why": "The primers are removed, the gap is filled in with DNA, and DNA ligase seals the strand."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q13", "q": "Bacteria are grown in 15NH4Cl so all DNA is fully heavy, then moved to 14NH4Cl so all new DNA is light. If replication were conservative, what would the DNA look like after one generation?", "opts": ["All of the DNA is made of 2 light strands.", "All of the DNA is made of 2 heavy strands.", "All of the DNA is made of 1 heavy strand and 1 light strand.", "Each strand is a mixture of heavy and light DNA.", "Half of the DNA is 2 light strands and half is 2 heavy strands."], "ans": 4, "why": "Conservative replication keeps the old duplex intact (heavy-heavy) and makes a new one (light-light), so half and half."}, {"type": "mcq", "topic": "DNA replication", "src": "Tutorial 4 Q14", "q": "Same experiment as before (heavy 15N to light 14N). If replication were semi-conservative, what does the DNA look like after one generation?", "opts": ["All of the DNA is made of 2 light strands.", "All of the DNA is made of 2 heavy strands.", "All of the DNA is made of 1 heavy strand and 1 light strand.", "Each strand is a mixture of heavy and light DNA.", "Half of the DNA is 2 light strands and half is 2 heavy strands."], "ans": 2, "why": "Each duplex keeps one old heavy strand and gets one new light strand, so all DNA is hybrid."}, {"type": "mcq", "topic": "Cell cycle", "src": "Tutorial 4 Q15", "q": "p53 regulates which phase of the cell cycle?", "opts": ["G1-S", "G2", "G2-M", "S", "All of the above"], "ans": 0, "why": "p53 acts at the G1-S checkpoint, which holds the cell back if DNA is damaged."}, {"type": "mcq", "topic": "Cell cycle", "src": "Tutorial 4 Q16", "q": "DNA replication occurs during what part of the cell cycle?", "opts": ["G1 phase", "S phase", "G2 phase", "M phase", "G0 phase"], "ans": 1, "why": "S phase is the synthesis phase, when DNA is replicated."}]};
+const LS_KEY = "quizskill-" + QUIZ.id + "-best";
+const LS_FLAGS = "quizskill-" + QUIZ.id + "-flags";
+const LETTERS = ["A","B","C","D","E"];
+/* options that point at other options ("A and C", "All of the above") must never be shuffled */
+const COMBO_RE = /^\s*(?:all|none|both)\s+of\s+the\s+above\s*$|^\s*(?:[a-e]\s*,\s*)*[a-e]\s+and\s+[a-e]\s*(?:only)?\s*$/i;
+const isLocked = (q) => !!q.lock || (q.opts || []).some(o => COMBO_RE.test(o));
+const state = { mode:"practice", shuffle:true, order:[], recs:[], done:false, pool:[], bmPool:[],
+                flags:new Set(), t0:null, tFrozen:null, tTimer:null, now:0, io:null };
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const fmt = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+const typeOf = (q) => q.type || "mcq";
+const round1 = (n) => (Math.round(n*10)/10).toString();
+
+/* ---------- bookmarks (per question index, survive redo + reload) ---------- */
+function loadFlags(){
+  try {
+    const raw = localStorage.getItem(LS_FLAGS);
+    if (raw) state.flags = new Set(JSON.parse(raw).filter(i => Number.isInteger(i) && i >= 0 && i < QUIZ.questions.length));
+  } catch (e) { state.flags = new Set(); }
+}
+function saveFlags(){ try { localStorage.setItem(LS_FLAGS, JSON.stringify([...state.flags])); } catch (e) {} }
+const isFlagged = (qi) => state.flags.has(qi);
+function toggleFlag(qi){ state.flags.has(qi) ? state.flags.delete(qi) : state.flags.add(qi); saveFlags(); }
+loadFlags();
+
+/* ---------- stopwatch (counts up from Date.now() deltas) ---------- */
+const swText = (ms) => { const t = Math.floor(ms/1000); return Math.floor(t/60) + ":" + String(t%60).padStart(2,"0"); };
+function elapsed(){ return state.tFrozen !== null ? state.tFrozen : (state.t0 === null ? null : Date.now() - state.t0); }
+function swPaint(){ const ms = elapsed(); $("sw-t").textContent = swText(ms || 0); }
+function swStart(){
+  state.t0 = Date.now(); state.tFrozen = null; $("sw").hidden = false; swPaint();
+  clearInterval(state.tTimer); state.tTimer = setInterval(swPaint, 250);
+}
+function swStop(){
+  if (state.t0 !== null && state.tFrozen === null) state.tFrozen = Date.now() - state.t0;
+  clearInterval(state.tTimer); state.tTimer = null; swPaint();
+}
+function swReset(){ clearInterval(state.tTimer); state.tTimer = null; state.t0 = null; state.tFrozen = null; $("sw").hidden = true; }
+
+/* ---------- setup ---------- */
+function shuffled(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+function buildOrder(indices){
+  const base = state.shuffle ? shuffled(indices) : indices.slice();
+  return base.map(qi => {
+    const q = QUIZ.questions[qi];
+    const n = typeOf(q) === "mcq" ? q.opts.length : 0;
+    const idx = [...Array(n).keys()];
+    return { qi, map: (n && state.shuffle && !isLocked(q)) ? shuffled(idx) : idx };
+  });
+}
+function newRec(q){
+  const t = typeOf(q);
+  if (t === "short") return { t:"short", text:"", revealed:false, pts:(q.points||[]).map(()=>false), marks:null };
+  if (t === "math")  return { t:"math", val:"", checked:false, ok:false };
+  return { t:"mcq", d:null };
+}
+
+const slotAt = (n) => state.order[n];
+const qAt = (n) => QUIZ.questions[state.order[n].qi];
+
+function marksAt(n){
+  const rec = state.recs[n], q = qAt(n);
+  if (rec.t === "mcq")   return (rec.d !== null && slotAt(n).map[rec.d] === q.ans) ? 1 : 0;
+  if (rec.t === "short") return rec.marks === null ? 0 : rec.marks;
+  return rec.ok ? 1 : 0;
+}
+function resolved(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq")   return rec.d !== null;
+  if (rec.t === "short") return rec.revealed && rec.marks !== null;
+  return rec.checked;
+}
+function attempted(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq")   return rec.d !== null;
+  if (rec.t === "short") return rec.text.trim().length > 0 || rec.marks !== null;
+  return rec.val.trim().length > 0;
+}
+/* is feedback visible on this card? */
+const shown = (n) => state.done || (state.mode === "practice" && resolvedOrLocked(n));
+function resolvedOrLocked(n){
+  const rec = state.recs[n];
+  if (rec.t === "mcq") return rec.d !== null;
+  if (rec.t === "short") return rec.revealed;
+  return rec.checked;
+}
+
+function mathOk(q, raw){
+  const s = String(raw).trim();
+  if (!s) return false;
+  const alts = (q.alt || []).map(a => String(a).toLowerCase().trim());
+  if (alts.includes(s.toLowerCase())) return true;
+  const v = parseFloat(s.replace(/,/g,""));
+  const target = parseFloat(q.answer);
+  if (!isFinite(v) || !isFinite(target)) return String(q.answer).toLowerCase().trim() === s.toLowerCase();
+  const tol = (q.tol !== undefined && q.tol !== null) ? Math.abs(Number(q.tol)) : Math.max(Math.abs(target) * 0.01, 1e-9);
+  return Math.abs(v - target) <= tol;
+}
+
+/* ---------- card bodies ---------- */
+function bodyMcq(n, q, rec){
+  const show = shown(n);
+  const opts = slotAt(n).map.map((orig, d) => {
+    let cls = "ans";
+    if (show){
+      if (orig === q.ans) cls += " right";
+      else if (d === rec.d) cls += " wrong";
+      else cls += " dim";
+    } else if (d === rec.d) cls += " sel";
+    return '<button type="button" class="' + cls + '" data-d="' + d + '"' + (show ? " disabled" : "") + '>' +
+             '<span class="key">' + LETTERS[d] + '</span><span>' + fmt(q.opts[orig]) + '</span></button>';
+  }).join("");
+  let out = '<div class="answers">' + opts + '</div>';
+  if (show){
+    const ok = marksAt(n) === 1;
+    const verdict = rec.d === null ? "✗ Not answered" : (ok ? "✓ Correct" : "✗ Not quite");
+    out += '<div class="why"><div class="verdict ' + (ok ? "ok" : "no") + '">' + verdict + '</div><p>' + fmt(q.why) + '</p></div>';
+  }
+  return out;
+}
+
+function bodyShort(n, q, rec){
+  const open = rec.revealed || state.done;
+  let out = '<textarea class="field" data-sa placeholder="Three sentences or so — write it out properly, that is the whole point."' +
+            (open ? " readonly" : "") + '>' + esc(rec.text) + '</textarea>';
+  if (!open){
+    if (state.mode === "exam") return out + '<p class="hint">Marked when you submit.</p>';
+    return out + '<p class="hint">Commit to an answer before you look — recognising the model answer is not the same as producing it.</p>' +
+           '<button type="button" class="btn ghost" data-reveal style="margin-top:12px">Show the model answer</button>';
+  }
+  out += '<div class="model"><h4>Model answer</h4><p>' + fmt(q.model) + '</p></div>';
+  if (q.points && q.points.length){
+    out += '<div class="marklabel">Tick every point you actually made</div><ul class="points">' +
+      q.points.map((pt, k) =>
+        '<li><button type="button" class="pt" data-pt="' + k + '" aria-pressed="' + (rec.pts[k] ? "true" : "false") + '">' +
+        '<span class="box">✓</span><span>' + fmt(pt) + '</span></button></li>').join("") + '</ul>';
+  }
+  const hit = rec.pts.filter(Boolean).length, all = rec.pts.length;
+  out += '<div class="marklabel">How did you do?' + (all ? ' · ' + hit + '/' + all + ' points covered' : '') + '</div>' +
+    '<div class="marker">' +
+      '<button type="button" data-m="1" aria-pressed="' + (rec.marks === 1) + '">Got it</button>' +
+      '<button type="button" data-m="0.5" aria-pressed="' + (rec.marks === 0.5) + '">Partly</button>' +
+      '<button type="button" data-m="0" aria-pressed="' + (rec.marks === 0) + '">Missed it</button>' +
+    '</div>';
+  if (rec.marks !== null && q.why) out += '<div class="why"><p>' + fmt(q.why) + '</p></div>';
+  return out;
+}
+
+function bodyMath(n, q, rec){
+  const locked = shown(n);
+  let out = '<div class="numrow">' +
+    '<input class="field" data-na type="text" inputmode="decimal" autocomplete="off" placeholder="Your answer" value="' +
+      esc(rec.val) + '"' + (locked ? " readonly" : "") + '>' +
+    (q.unit ? '<span class="unit">' + esc(q.unit) + '</span>' : '') +
+    (locked || state.mode === "exam" ? '' : '<button type="button" class="btn" data-check>Check</button>') +
+  '</div>';
+  if (q.hint && !locked) out += '<p class="hint">' + fmt(q.hint) + '</p>';
+  if (!locked) return state.mode === "exam" ? out + '<p class="hint">Marked when you submit.</p>' : out;
+  out += '<div class="why"><div class="verdict ' + (rec.ok ? "ok" : "no") + '">' +
+         (rec.ok ? "✓ Correct" : "✗ Not quite — answer: " + esc(String(q.answer)) + (q.unit ? " " + esc(q.unit) : "")) + '</div>';
+  if (q.steps && q.steps.length) out += '<ol class="steps">' + q.steps.map(s => '<li>' + fmt(s) + '</li>').join("") + '</ol>';
+  if (q.why) out += '<p>' + fmt(q.why) + '</p>';
+  return out + '</div>';
+}
+
+function cardHTML(n){
+  const q = qAt(n), rec = state.recs[n], t = rec.t, fl = isFlagged(slotAt(n).qi);
+  let ncls = "qnum";
+  if (shown(n) && (t !== "short" || rec.marks !== null)){
+    const m = marksAt(n); ncls += m === 1 ? " ok" : (m > 0 ? " half" : " no");
+  }
+  const head = '<span class="' + ncls + '">Q' + (n+1) + '</span>' +
+    '<span class="chip topic">' + esc(q.topic) + '</span><span class="chip">' + esc(q.src) + '</span>' +
+    (t === "mcq" ? '' : '<span class="chip">' + (t === "math" ? "Calculation" : "Written") + '</span>') +
+    '<button type="button" class="bm-btn" data-bm aria-pressed="' + fl + '" title="Flag this question to review later">' +
+    '<span class="ic">' + (fl ? "★" : "☆") + '</span>Bookmark</button>';
+  const body = t === "mcq" ? bodyMcq(n,q,rec) : (t === "short" ? bodyShort(n,q,rec) : bodyMath(n,q,rec));
+  return '<div class="qhead">' + head + '</div><p class="qtext">' + fmt(q.q) + '</p>' + body;
+}
+
+function paintCard(n){
+  const el = $("qlist").children[n];
+  el.className = "card qcard" + (isFlagged(slotAt(n).qi) ? " bm" : "") + (state.done && !attempted(n) ? " unanswered" : "");
+  el.innerHTML = cardHTML(n);
+  const ta = el.querySelector("textarea[readonly]");
+  if (ta){ ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; }
+}
+
+function renderAll(){
+  $("qlist").innerHTML = state.order.map((_, n) => '<article class="card qcard" id="q' + n + '" data-n="' + n + '"></article>').join("");
+  state.order.forEach((_, n) => paintCard(n));
+  watchCards();
+  renderBar();
+}
+
+/* ---------- top bar ---------- */
+function renderBar(){
+  $("ladder").innerHTML = state.order.map((_, n) => {
+    let cls = "rung";
+    if (shown(n) && resolved(n)){ const m = marksAt(n); cls += m === 1 ? " hit" : (m > 0 ? " part" : " miss"); }
+    else if (state.done) cls += " miss";
+    else if (attempted(n)) cls += " done";
+    if (n === state.now) cls += " now";
+    if (isFlagged(slotAt(n).qi)) cls += " bm";
+    return '<button type="button" class="' + cls + '" data-go="' + n + '" aria-label="Question ' + (n+1) + '"></button>';
+  }).join("");
+  const total = state.order.length;
+  const done = state.order.filter((_, n) => attempted(n)).length;
+  const score = state.order.reduce((s,_,n) => s + (resolved(n) ? marksAt(n) : 0), 0);
+  $("counter").innerHTML = state.done
+    ? '<b>' + round1(totalMarks()) + '</b>/' + total
+    : '<b>' + done + '</b>/' + total + (state.mode === "practice" ? ' · ' + round1(score) + ' marks' : ' answered');
+  const left = total - done;
+  $("finish-note").textContent = state.done ? "" :
+    (left ? left + " question" + (left === 1 ? "" : "s") + " still blank — they will count as wrong." : "All answered.");
+}
+
+function watchCards(){
+  if (state.io) state.io.disconnect();
+  if (!("IntersectionObserver" in window)) return;
+  state.io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting){ const n = +e.target.dataset.n; if (n !== state.now){ state.now = n; renderBar(); } }
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  [...$("qlist").children].forEach(c => state.io.observe(c));
+}
+
+/* ---------- interactions ---------- */
+$("qlist").addEventListener("click", (e) => {
+  const card = e.target.closest(".qcard"); if (!card) return;
+  const n = +card.dataset.n, rec = state.recs[n], q = qAt(n);
+  if (e.target.closest("[data-bm]")){ toggleFlag(slotAt(n).qi); paintCard(n); renderBar(); refreshBmPool(); return; }
+  const ans = e.target.closest("button.ans");
+  if (ans && !ans.disabled){ rec.d = +ans.dataset.d; }
+  else if (e.target.closest("[data-reveal]")){ rec.revealed = true; }
+  else if (e.target.closest("[data-check]")){ rec.checked = true; rec.ok = mathOk(q, rec.val); }
+  else if (e.target.closest("button.pt")){ const k = +e.target.closest("button.pt").dataset.pt; rec.pts[k] = !rec.pts[k]; }
+  else if (e.target.closest(".marker button")){ rec.marks = parseFloat(e.target.closest(".marker button").dataset.m); }
+  else return;
+  paintCard(n); renderBar();
+  if (state.done) paintScore();
+});
+$("qlist").addEventListener("input", (e) => {
+  const card = e.target.closest(".qcard"); if (!card) return;
+  const rec = state.recs[+card.dataset.n];
+  if (e.target.matches("[data-sa]")) rec.text = e.target.value;
+  if (e.target.matches("[data-na]")) rec.val = e.target.value;
+  renderBar();
+});
+$("qlist").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.matches("[data-na]")){
+    e.preventDefault(); const b = e.target.closest(".qcard").querySelector("[data-check]"); if (b) b.click();
+  }
+});
+$("ladder").addEventListener("click", (e) => {
+  const r = e.target.closest("[data-go]"); if (!r) return;
+  $("q" + r.dataset.go).scrollIntoView({ behavior:"smooth", block:"start" });
+});
+
+/* ---------- finishing ---------- */
+const totalMarks = () => state.order.reduce((s,_,n) => s + marksAt(n), 0);
+
+function finish(){
+  state.order.forEach((_, n) => {
+    const rec = state.recs[n], q = qAt(n);
+    if (rec.t === "math" && !rec.checked){ rec.checked = true; rec.ok = mathOk(q, rec.val); }
+    if (rec.t === "short") rec.revealed = true;
+  });
+  state.done = true;
+  swStop();
+  state.order.forEach((_, n) => paintCard(n));
+  $("btn-finish").hidden = true;
+  $("scorebox").hidden = false;
+  recordAttempt();
+  paintScore(); renderBar();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+
+function paintScore(){
+  const total = state.order.length, got = totalMarks(), pct = Math.round(got/total*100);
+  $("r-score").textContent = round1(got) + "/" + total;
+  const t = elapsed();
+  $("r-pct").textContent = pct + "% · " + QUIZ.label + (t !== null ? " · " + swText(t) : "");
+  $("r-verdict").textContent =
+    pct === 100 ? "Clean sweep. This one is exam-ready." :
+    pct >= 80 ? "Solid. Clear up the few below and move on." :
+    pct >= 60 ? "Halfway there — the explanations below are where the marks are." :
+    "Worth a second pass through the notes before redoing this.";
+  const unmarked = state.recs.filter(r => r.t === "short" && r.marks === null).length;
+  if (unmarked) $("r-verdict").textContent += " (" + unmarked + " written answer" + (unmarked === 1 ? "" : "s") + " still to self-mark below.)";
+  state.pool = [...new Set(state.order.filter((_, n) => marksAt(n) < 1).map(s => s.qi))];
+  $("btn-retry-wrong").disabled = state.pool.length === 0;
+  $("btn-retry-wrong").textContent = state.pool.length ? "Redo the " + state.pool.length + " I dropped marks on" : "Nothing to redo";
+  refreshBmPool();
+  paintTopics();
+  try {
+    const prevBest = parseFloat(localStorage.getItem(LS_KEY) || "0");
+    if (got > prevBest) localStorage.setItem(LS_KEY, String(got));
+  } catch (e) {}
+}
+function refreshBmPool(){
+  if (!state.done) return;
+  state.bmPool = [...new Set(state.order.map(s => s.qi).filter(isFlagged))];
+  $("btn-retry-bm").hidden = state.bmPool.length === 0;
+  $("btn-retry-bm").textContent = "Redo my " + state.bmPool.length + " bookmarked";
+  $("r-bm").textContent = state.bmPool.length ? "★ " + state.bmPool.length + " bookmarked for another look" : "";
+}
+
+function begin(indices){
+  state.order = buildOrder(indices);
+  state.recs = state.order.map(s => newRec(QUIZ.questions[s.qi]));
+  state.done = false; state.now = 0;
+  $("screen-start").hidden = true;
+  $("screen-quiz").hidden = false;
+  $("topbar").hidden = false;
+  $("scorebox").hidden = true;
+  $("btn-finish").hidden = false;
+  $("btn-finish").textContent = state.mode === "exam" ? "Submit and mark my answers" : "Finish and see my score";
+  renderAll();
+  swStart();
+  window.scrollTo(0,0);
+}
+
+function showStart(){
+  swReset();
+  if (state.io) state.io.disconnect();
+  $("screen-quiz").hidden = true;
+  $("topbar").hidden = true;
+  $("screen-start").hidden = false;
+  refreshBest();
+  window.scrollTo(0,0);
+}
+function refreshBest(){
+  let best = null;
+  try { const v = localStorage.getItem(LS_KEY); if (v !== null) best = parseFloat(v); } catch (e) {}
+  $("m-best").textContent = best === null ? "—" : round1(best) + "/" + QUIZ.questions.length;
+}
+function setMode(m){
+  state.mode = m;
+  $("mode-practice").setAttribute("aria-pressed", String(m === "practice"));
+  $("mode-exam").setAttribute("aria-pressed", String(m === "exam"));
+}
+
+(function initStart(){
+  const counts = QUIZ.questions.reduce((a,q) => { const t = typeOf(q); a[t] = (a[t]||0)+1; return a; }, {});
+  const names = { mcq:"MCQ", short:"written", math:"calculation" };
+  $("m-count").textContent = QUIZ.questions.length;
+  $("m-format").textContent = Object.keys(counts).map(k => counts[k] + " " + names[k]).join(" · ");
+  $("m-sources").innerHTML = QUIZ.sources.map(s => "<li>" + esc(s) + "</li>").join("");
+  refreshBest();
+})();
+
+$("mode-practice").addEventListener("click", () => setMode("practice"));
+$("mode-exam").addEventListener("click", () => setMode("exam"));
+$("opt-shuffle").addEventListener("click", (e) => {
+  state.shuffle = !state.shuffle;
+  e.currentTarget.setAttribute("aria-pressed", String(state.shuffle));
+});
+$("start-btn").addEventListener("click", () => begin([...Array(QUIZ.questions.length).keys()]));
+$("btn-finish").addEventListener("click", finish);
+$("btn-restart").addEventListener("click", showStart);
+$("btn-retry-wrong").addEventListener("click", () => { if (state.pool.length) begin(state.pool); });
+$("btn-retry-bm").addEventListener("click", () => { if (state.bmPool.length) begin(state.bmPool); });
+
+/* ---------- topic breakdown + history ---------- */
+const LS_HIST = "quizskill-" + QUIZ.id + "-topics";
+function loadHist(){ try { const h = JSON.parse(localStorage.getItem(LS_HIST) || "[]"); return Array.isArray(h) ? h : []; } catch (e) { return []; } }
+function saveHist(h){ try { localStorage.setItem(LS_HIST, JSON.stringify(h.slice(-20))); } catch (e) {} }
+function topicStats(){
+  const t = {};
+  state.order.forEach((_, n) => {
+    const k = qAt(n).topic || "General";
+    (t[k] = t[k] || { got:0, total:0 });
+    t[k].got += marksAt(n); t[k].total += 1;
+  });
+  return Object.keys(t).map(k => ({ topic:k, got:t[k].got, total:t[k].total, pct: t[k].got / t[k].total }))
+    .sort((a,b) => a.pct - b.pct || b.total - a.total);
+}
+function recordAttempt(){
+  const h = loadHist();
+  state.prevTopics = h.length ? h[h.length-1].topics : null;
+  h.push({ at: new Date().toISOString(), topics: {} });
+  saveHist(h);
+  state.histLen = h.length;
+}
+function paintTopics(){
+  const stats = topicStats(), h = loadHist();
+  if (state.histLen && h[state.histLen-1]){
+    h[state.histLen-1].topics = Object.fromEntries(stats.map(s => [s.topic, [s.got, s.total]]));
+    saveHist(h);
+  }
+  const prev = state.prevTopics;
+  $("t-list").innerHTML = stats.map(s => {
+    const pct = Math.round(s.pct*100), weak = s.pct < 0.7;
+    let tr = "";
+    if (prev && prev[s.topic]){
+      const p = prev[s.topic][0] / prev[s.topic][1];
+      tr = s.pct > p + 0.001 ? '<span class="tr up">▲</span>' : (s.pct < p - 0.001 ? '<span class="tr down">▼</span>' : '<span class="tr">=</span>');
+    }
+    const col = s.pct >= 0.7 ? "var(--good)" : (s.pct >= 0.4 ? "var(--mark)" : "var(--hot)");
+    return '<div class="trow"><div class="tname"><span>' + esc(s.topic) + '</span>' + (weak ? '<span class="flag">Weak</span>' : '') + '</div>' +
+      '<div class="tscore">' + round1(s.got) + '/' + s.total + ' · ' + pct + '%' + tr + '</div>' +
+      '<div class="tbar"><i style="width:' + Math.max(pct,3) + '%;background:' + col + '"></i></div></div>';
+  }).join("");
+  $("t-sub").textContent = prev ? "Weakest first. Arrows compare with your last attempt at this quiz." : "Weakest first. Next time you'll see whether each topic went up or down.";
+}
+function weakSummary(){
+  const stats = topicStats(), weak = stats.filter(s => s.pct < 0.7);
+  const missed = state.order.map((_, n) => n).filter(n => marksAt(n) < 1).map(n => "- " + qAt(n).q.replace(/`/g,"") + " [" + qAt(n).topic + "]");
+  return QUIZ.title + " — " + round1(totalMarks()) + "/" + state.order.length + "\n" +
+    "Weak topics: " + (weak.length ? weak.map(s => s.topic + " (" + round1(s.got) + "/" + s.total + ")").join(", ") : "none") + "\n" +
+    (missed.length ? "Questions I dropped marks on:\n" + missed.join("\n") : "");
+}
+$("btn-copy").addEventListener("click", async () => {
+  const text = weakSummary();
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e2) {} ta.remove();
+  }
+  $("copied").hidden = false; setTimeout(() => { $("copied").hidden = true; }, 4000);
+});
+</script>
+</body></html>

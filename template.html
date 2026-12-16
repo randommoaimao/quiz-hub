@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0E1A">
+<title>Quiz Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;600&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0B0E1A; --surface:#121629; --surface-2:#181D35;
+  --ink:#E6E8F2; --ink-soft:#A3A8C3; --ink-faint:#6E7494;
+  --line:#222844; --line-strong:#323A5E;
+  --accent:#B4A5FF; --accent-soft:#221E45; --accent-ink:#120E2B;
+  --f-display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1040px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 64px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#E8456B}
+h1{font-family:var(--f-display);font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 4px;font-weight:700;letter-spacing:-.01em}
+.sub{color:var(--ink-soft);margin:0 0 22px}
+.search{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:17px}
+.search:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line-strong);background:var(--surface);color:var(--ink-soft);border-radius:999px;padding:9px 16px;font:inherit;font-size:15px;cursor:pointer;min-height:44px}
+.chip[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+.chip small{font-family:var(--f-mono);font-size:12px;opacity:.7;margin-left:4px}
+.count{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-faint);margin:22px 0 10px}
+h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:112px;transition:border-color .15s,background .15s}
+.card:hover{border-color:var(--accent);background:var(--surface-2)}
+.card:active{transform:scale(.99)}
+.card .t{font-weight:600;font-size:17.5px;line-height:1.3}
+.meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-family:var(--f-mono);font-size:12px;color:var(--ink-soft)}
+.tag{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
+.tag.old{background:#262626;color:#aaa}
+.empty{color:var(--ink-soft);padding:40px 0;text-align:center}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Study</div>
+  <h1>Quiz Library</h1>
+  <p class="sub" id="sub"></p>
+  <input class="search" id="q" type="search" placeholder="Search quizzes" autocomplete="off" aria-label="Search quizzes">
+  <div class="row" id="courses" role="group" aria-label="Filter by course"></div>
+  <div class="row" id="kinds" role="group" aria-label="Filter by type"></div>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div id="list"></div>
+</div>
+<script>
+const DATA = __DATA__;
+const KIND_ORDER = ["Weekly drill","Tutorial","Mixed","Final practice","Sample quiz","Quiz","Older version"];
+const st = {q:"", course:"All", kind:"All"};
+try{ const s=JSON.parse(localStorage.getItem("quizhub")||"{}"); if(s.course) st.course=s.course; if(s.kind) st.kind=s.kind; }catch(e){}
+const $ = id => document.getElementById(id);
+const courses = ["All", ...[...new Set(DATA.map(d=>d.course))].sort()];
+const kinds = ["All", ...KIND_ORDER.filter(k=>DATA.some(d=>d.kind===k))];
+if(!courses.includes(st.course)) st.course="All";
+if(!kinds.includes(st.kind)) st.kind="All";
+$("sub").textContent = DATA.length + " quizzes across " + (courses.length-1) + " course" + (courses.length-1===1?"":"s");
+
+function chips(el, arr, key, countFn){
+  el.innerHTML="";
+  arr.forEach(v=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.type="button"; b.setAttribute("aria-pressed", st[key]===v);
+    b.innerHTML = v.replace(/</g,"&lt;") + "<small>"+countFn(v)+"</small>";
+    b.onclick=()=>{ st[key]=v; try{localStorage.setItem("quizhub",JSON.stringify({course:st.course,kind:st.kind}));}catch(e){} render(); };
+    el.appendChild(b);
+  });
+}
+const matchBase = d => (st.q ? (d.title+" "+d.course+" "+d.kind).toLowerCase().includes(st.q) : true);
+const sortFn = (a,b)=> a.course.localeCompare(b.course) || (a.week??99)-(b.week??99) || a.title.localeCompare(b.title,undefined,{numeric:true});
+
+function render(){
+  chips($("courses"), courses, "course", v=>DATA.filter(d=>matchBase(d)&&(st.kind==="All"||d.kind===st.kind)&&(v==="All"||d.course===v)).length);
+  chips($("kinds"), kinds, "kind", v=>DATA.filter(d=>matchBase(d)&&(st.course==="All"||d.course===st.course)&&(v==="All"||d.kind===v)).length);
+  const rows = DATA.filter(d=>matchBase(d)&&(st.course==="All"||d.course===st.course)&&(st.kind==="All"||d.kind===st.kind)).sort(sortFn);
+  $("count").textContent = rows.length + " shown";
+  const out=$("list"); out.innerHTML="";
+  if(!rows.length){ out.innerHTML='<div class="empty">Nothing matches that.</div>'; return; }
+  const groups = {};
+  rows.forEach(d=>{ (groups[d.course]=groups[d.course]||[]).push(d); });
+  Object.keys(groups).sort().forEach(c=>{
+    if(st.course==="All"){ const h=document.createElement("h2"); h.textContent=c; out.appendChild(h); }
+    const g=document.createElement("div"); g.className="grid";
+    groups[c].forEach(d=>{
+      const a=document.createElement("a"); a.className="card"; a.href=encodeURI(d.url);
+      const t=document.createElement("div"); t.className="t"; t.textContent=d.title;
+      const m=document.createElement("div"); m.className="meta";
+      const k=document.createElement("span"); k.className="tag"+(d.kind==="Older version"?" old":""); k.textContent=d.kind;
+      m.appendChild(k);
+      if(d.n){ const n=document.createElement("span"); n.textContent=d.n+" questions"; m.appendChild(n); }
+      a.append(t,m); g.appendChild(a);
+    });
+    out.appendChild(g);
+  });
+}
+$("q").addEventListener("input", e=>{ st.q=e.target.value.trim().toLowerCase(); render(); });
+render();
+</script>
+</body>
+</html>
