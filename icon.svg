@@ -1,18 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="#000000"/>
-  <g id="art" transform="translate(65.6 7.2) scale(0.9270)">
-  <g fill="none" stroke="#E5262E" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">
-    <g transform="translate(0 -45)">
-      <path d="M110 440 L172 290 L234 440 M132 392 H212"/>
-      <line x1="320" y1="365" x2="610" y2="365"/>
-    </g>
-    <path d="M132 530 V680 M132 530 H192 Q240 530 240 568 Q240 604 192 604 H132 M192 604 Q250 604 250 642 Q250 680 192 680 H132"/>
-    <line x1="320" y1="605" x2="600" y2="605"/>
-    <path d="M230 800 Q450 950 650 762"/>
+  <g id="art" transform="translate(25.8 77.1) scale(0.9772)">
+  <g stroke="#E5262E" stroke-width="44" stroke-linecap="round">
+    <line x1="190" y1="400" x2="470" y2="400"/>
+    <line x1="190" y1="540" x2="400" y2="540"/>
   </g>
-  <g transform="translate(655 755) rotate(17) translate(0 -560)">
-    <path d="M-56 0 H56 V440 L0 560 L-56 440 Z" fill="#FFFFFF"/>
-    <path d="M-56 440 H56" stroke="#000000" stroke-width="12"/>
+  <g transform="translate(580 760) rotate(17) translate(0 -640)">
+    <path d="M-62 0 H62 V490 L0 640 L-62 490 Z" fill="#FFFFFF"/>
+    <path d="M-62 490 H62" stroke="#000000" stroke-width="14"/>
   </g>
   </g>
 </svg>
