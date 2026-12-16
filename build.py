@@ -25,7 +25,10 @@ for p in sorted(qdir.rglob("*.html")):
     else: kind = "Quiz"
     w = re.search(r"[Ww]eeks?\s*(\d+)|\bW(\d+)", title + " " + p.name)
     week = int(next(g for g in w.groups() if g)) if w else None
-    items.append(dict(title=title, url=rel, course=course, kind=kind, n=n, week=week,
+    ys = re.search(r"Y(\d)S(\d)", rel)
+    year = int(ys.group(1)) if ys else 1
+    sem = int(ys.group(2)) if ys else 1
+    items.append(dict(year=year, sem=sem, title=title, url=rel, course=course, kind=kind, n=n, week=week,
                       mtime=int(p.stat().st_mtime)))
 tpl = (root / "template.html").read_text(encoding="utf-8")
 (root / "index.html").write_text(tpl.replace("__DATA__", json.dumps(items)), encoding="utf-8")

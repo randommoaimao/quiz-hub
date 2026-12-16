@@ -48,7 +48,18 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
 .tag{background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:2px 8px}
 .tag.old{background:#262626;color:#aaa}
 .empty{color:var(--ink-soft);padding:40px 0;text-align:center}
-@media (max-width:520px){.grid{grid-template-columns:1fr}}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);margin:0 0 14px;min-height:28px}
+.crumbs a{color:var(--accent);text-decoration:none;padding:6px 4px}
+.crumbs span{opacity:.5}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:18px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:150px;transition:border-color .15s,background .15s}
+.tile:hover{border-color:var(--accent);background:var(--surface-2)}
+.tile:active{transform:scale(.99)}
+.tile .big{font-family:var(--f-display);font-size:30px;font-weight:700;letter-spacing:-.01em}
+.tile .small{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.tile.dim{opacity:.55}
+.note{color:var(--ink-soft);margin:10px 0 0}
+@media (max-width:520px){.grid,.tiles{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -56,62 +67,75 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
   <div class="eyebrow">Study</div>
   <h1>Quiz Library</h1>
   <p class="sub" id="sub"></p>
-  <input class="search" id="q" type="search" placeholder="Search quizzes" autocomplete="off" aria-label="Search quizzes">
-  <div class="row" id="courses" role="group" aria-label="Filter by course"></div>
-  <div class="row" id="kinds" role="group" aria-label="Filter by type"></div>
-  <div class="count" id="count" aria-live="polite"></div>
-  <div id="list"></div>
+  <input class="search" id="q" type="search" placeholder="Search all quizzes" autocomplete="off" aria-label="Search all quizzes">
+  <div class="crumbs" id="crumbs"></div>
+  <div id="view"></div>
 </div>
 <script>
-const DATA = [{"title": "CB1131 Week 10 20Q Drill", "url": "quizzes/Y1S1/CB1131/10/W10_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"title": "CB1131 Week 10 Drill Set B", "url": "quizzes/Y1S1/CB1131/10/W10_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"title": "CB1131 Week 10 Drill v3", "url": "quizzes/Y1S1/CB1131/10/W10_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"title": "CB1131 Week 11 Drill", "url": "quizzes/Y1S1/CB1131/11/W11_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 11, "mtime": 1797398314}, {"title": "CB1131 Week 5 Drill Set A", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetA.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Week 5 Drill Set B", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Week 5 Drill Set C", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Week 5 Drill Set D", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetD.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Week 6 20Q Drill", "url": "quizzes/Y1S1/CB1131/6/W06_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Week 6 Drill Set B", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Week 6 Drill Set C", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Week 6 Drill v2", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_v2.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Week 6 Drill v3", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Weeks 6-8 Tutorial MCQs", "url": "quizzes/Y1S1/CB1131/6-8/W06-08_Tutorial.html", "course": "CB1131", "kind": "Tutorial", "n": 21, "week": 6, "mtime": 1797398314}, {"title": "CB1131 Week 9 20Q Drill", "url": "quizzes/Y1S1/CB1131/9/W09_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"title": "CB1131 Week 9 Drill Set B", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"title": "CB1131 Week 9 Drill Set C", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"title": "CB1131 Week 9 Drill v2", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_v2.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"title": "CB1131 Week 9 Drill v3", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"title": "CB1131 Finals Paper: All Chapters", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_AllChapters.html", "course": "CB1131", "kind": "Final practice", "n": 26, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: New Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_NewQs.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Set 2", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set2.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Set 3", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set3.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Set 4", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set4.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: All Tutorial Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials2-4.html", "course": "CB1131", "kind": "Final practice", "n": 71, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Tutorials 2-4 Written Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials2-4_Written.html", "course": "CB1131", "kind": "Final practice", "n": 9, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Tutorials 5-8", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials5-8.html", "course": "CB1131", "kind": "Final practice", "n": 46, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Tutorials 5-8 Written Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials5-8_Written.html", "course": "CB1131", "kind": "Final practice", "n": 12, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Weak Topics (Tutorials 5-8)", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Weak5-8.html", "course": "CB1131", "kind": "Final practice", "n": 20, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Weak Topics Redo", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_WeakTopics.html", "course": "CB1131", "kind": "Final practice", "n": 20, "week": null, "mtime": 1797398314}, {"title": "CB1131 Final Practice: Weak Topics Round 3", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Weak_Round3.html", "course": "CB1131", "kind": "Final practice", "n": 12, "week": null, "mtime": 1797398314}, {"title": "CB1131 Weeks 5, 6, 9 and 10 Mixed Drill", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Mix.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Weeks 5, 6, 9 and 10 Mixed Drill 2", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Mix2.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "CB1131 Weeks 5, 6, 9 and 10 Weak-Topics Drill", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Weak.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 1 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz1_Sample1.html", "course": "EE5081", "kind": "Sample quiz", "n": 22, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 2 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz2_Sample2.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 3 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz3_Sample3.html", "course": "EE5081", "kind": "Sample quiz", "n": 10, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 4 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz4_Sample4.html", "course": "EE5081", "kind": "Sample quiz", "n": 15, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 5 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz5_Sample5.html", "course": "EE5081", "kind": "Sample quiz", "n": 14, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 6 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz6_Sample6.html", "course": "EE5081", "kind": "Sample quiz", "n": 10, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 7 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz7_Sample7.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 8 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz8_Sample8.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"title": "EE5081 Sample Quiz 9 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz9_Sample9.html", "course": "EE5081", "kind": "Sample quiz", "n": 12, "week": null, "mtime": 1797398314}];
+const DATA = [{"year": 1, "sem": 1, "title": "CB1131 Week 10 20Q Drill", "url": "quizzes/Y1S1/CB1131/10/W10_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 10 Drill Set B", "url": "quizzes/Y1S1/CB1131/10/W10_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 10 Drill v3", "url": "quizzes/Y1S1/CB1131/10/W10_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 10, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 11 Drill", "url": "quizzes/Y1S1/CB1131/11/W11_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 11, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 5 Drill Set A", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetA.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 5 Drill Set B", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 5 Drill Set C", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 5 Drill Set D", "url": "quizzes/Y1S1/CB1131/5/W05_20Q_SetD.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 6 20Q Drill", "url": "quizzes/Y1S1/CB1131/6/W06_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 6 Drill Set B", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 6 Drill Set C", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 6 Drill v2", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_v2.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 6 Drill v3", "url": "quizzes/Y1S1/CB1131/6/W06_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Weeks 6-8 Tutorial MCQs", "url": "quizzes/Y1S1/CB1131/6-8/W06-08_Tutorial.html", "course": "CB1131", "kind": "Tutorial", "n": 21, "week": 6, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 9 20Q Drill", "url": "quizzes/Y1S1/CB1131/9/W09_20Q.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 9 Drill Set B", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_SetB.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 9 Drill Set C", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_SetC.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 9 Drill v2", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_v2.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Week 9 Drill v3", "url": "quizzes/Y1S1/CB1131/9/W09_20Q_v3.html", "course": "CB1131", "kind": "Weekly drill", "n": 20, "week": 9, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Finals Paper: All Chapters", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_AllChapters.html", "course": "CB1131", "kind": "Final practice", "n": 26, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: New Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_NewQs.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Set 2", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set2.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Set 3", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set3.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Set 4", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Set4.html", "course": "CB1131", "kind": "Final practice", "n": 14, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: All Tutorial Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials2-4.html", "course": "CB1131", "kind": "Final practice", "n": 71, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Tutorials 2-4 Written Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials2-4_Written.html", "course": "CB1131", "kind": "Final practice", "n": 9, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Tutorials 5-8", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials5-8.html", "course": "CB1131", "kind": "Final practice", "n": 46, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Tutorials 5-8 Written Questions", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Tutorials5-8_Written.html", "course": "CB1131", "kind": "Final practice", "n": 12, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Weak Topics (Tutorials 5-8)", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Weak5-8.html", "course": "CB1131", "kind": "Final practice", "n": 20, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Weak Topics Redo", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_WeakTopics.html", "course": "CB1131", "kind": "Final practice", "n": 20, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Final Practice: Weak Topics Round 3", "url": "quizzes/Y1S1/CB1131/final/CB1131_Final_Weak_Round3.html", "course": "CB1131", "kind": "Final practice", "n": 12, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Weeks 5, 6, 9 and 10 Mixed Drill", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Mix.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Weeks 5, 6, 9 and 10 Mixed Drill 2", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Mix2.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "CB1131 Weeks 5, 6, 9 and 10 Weak-Topics Drill", "url": "quizzes/Y1S1/CB1131/mixed/Mixed_W5-6-9-10_Weak.html", "course": "CB1131", "kind": "Mixed", "n": 20, "week": 5, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 1 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz1_Sample1.html", "course": "EE5081", "kind": "Sample quiz", "n": 22, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 2 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz2_Sample2.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 3 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz3_Sample3.html", "course": "EE5081", "kind": "Sample quiz", "n": 10, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 4 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz4_Sample4.html", "course": "EE5081", "kind": "Sample quiz", "n": 15, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 5 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz5_Sample5.html", "course": "EE5081", "kind": "Sample quiz", "n": 14, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 6 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz6_Sample6.html", "course": "EE5081", "kind": "Sample quiz", "n": 10, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 7 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz7_Sample7.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 8 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz8_Sample8.html", "course": "EE5081", "kind": "Sample quiz", "n": 17, "week": null, "mtime": 1797398314}, {"year": 1, "sem": 1, "title": "EE5081 Sample Quiz 9 Drill", "url": "quizzes/Y1S1/EE5081/EE5081_Quiz9_Sample9.html", "course": "EE5081", "kind": "Sample quiz", "n": 12, "week": null, "mtime": 1797398314}];
 const KIND_ORDER = ["Weekly drill","Tutorial","Mixed","Final practice","Sample quiz","Quiz","Older version"];
-const st = {q:"", course:"All", kind:"All"};
-try{ const s=JSON.parse(localStorage.getItem("quizhub")||"{}"); if(s.course) st.course=s.course; if(s.kind) st.kind=s.kind; }catch(e){}
 const $ = id => document.getElementById(id);
-const courses = ["All", ...[...new Set(DATA.map(d=>d.course))].sort()];
-const kinds = ["All", ...KIND_ORDER.filter(k=>DATA.some(d=>d.kind===k))];
-if(!courses.includes(st.course)) st.course="All";
-if(!kinds.includes(st.kind)) st.kind="All";
-$("sub").textContent = DATA.length + " quizzes across " + (courses.length-1) + " course" + (courses.length-1===1?"":"s");
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const years = [...new Set([1,2,...DATA.map(d=>d.year)])].sort((a,b)=>a-b);
+const count = f => DATA.filter(f).length;
+const plural = (n,w) => n+" "+(n===1?w:(w==="quiz"?"quizzes":w+"s"));
+let q = "", kind = "All";
 
-function chips(el, arr, key, countFn){
-  el.innerHTML="";
-  arr.forEach(v=>{
-    const b=document.createElement("button");
-    b.className="chip"; b.type="button"; b.setAttribute("aria-pressed", st[key]===v);
-    b.innerHTML = v.replace(/</g,"&lt;") + "<small>"+countFn(v)+"</small>";
-    b.onclick=()=>{ st[key]=v; try{localStorage.setItem("quizhub",JSON.stringify({course:st.course,kind:st.kind}));}catch(e){} render(); };
-    el.appendChild(b);
-  });
+function route(){ return location.hash.replace(/^#\/?/,"").split("/").filter(Boolean); }
+function go(p){ location.hash = "#/"+p.join("/"); }
+
+function tile(href, big, small, dim){
+  return '<a class="tile'+(dim?' dim':'')+'" href="'+href+'"><div class="big">'+esc(big)+'</div><div class="small">'+esc(small)+'</div></a>';
 }
-const matchBase = d => (st.q ? (d.title+" "+d.course+" "+d.kind).toLowerCase().includes(st.q) : true);
-const sortFn = (a,b)=> a.course.localeCompare(b.course) || (a.week??99)-(b.week??99) || a.title.localeCompare(b.title,undefined,{numeric:true});
+function card(d){
+  return '<a class="card" href="'+encodeURI(d.url)+'"><div class="t">'+esc(d.title)+'</div><div class="meta"><span class="tag'+(d.kind==="Older version"?" old":"")+'">'+esc(d.kind)+'</span>'+(d.n?'<span>'+d.n+' questions</span>':'')+'</div></a>';
+}
+const sortFn = (a,b)=> (a.week??99)-(b.week??99) || a.title.localeCompare(b.title,undefined,{numeric:true});
+
+function crumbs(parts){
+  $("crumbs").innerHTML = parts.map((p,i)=> p.href ? '<a href="'+p.href+'">'+esc(p.t)+'</a>' : '<b>'+esc(p.t)+'</b>').join("<span>/</span>");
+}
 
 function render(){
-  chips($("courses"), courses, "course", v=>DATA.filter(d=>matchBase(d)&&(st.kind==="All"||d.kind===st.kind)&&(v==="All"||d.course===v)).length);
-  chips($("kinds"), kinds, "kind", v=>DATA.filter(d=>matchBase(d)&&(st.course==="All"||d.course===st.course)&&(v==="All"||d.kind===v)).length);
-  const rows = DATA.filter(d=>matchBase(d)&&(st.course==="All"||d.course===st.course)&&(st.kind==="All"||d.kind===st.kind)).sort(sortFn);
-  $("count").textContent = rows.length + " shown";
-  const out=$("list"); out.innerHTML="";
-  if(!rows.length){ out.innerHTML='<div class="empty">Nothing matches that.</div>'; return; }
-  const groups = {};
-  rows.forEach(d=>{ (groups[d.course]=groups[d.course]||[]).push(d); });
-  Object.keys(groups).sort().forEach(c=>{
-    if(st.course==="All"){ const h=document.createElement("h2"); h.textContent=c; out.appendChild(h); }
-    const g=document.createElement("div"); g.className="grid";
-    groups[c].forEach(d=>{
-      const a=document.createElement("a"); a.className="card"; a.href=encodeURI(d.url);
-      const t=document.createElement("div"); t.className="t"; t.textContent=d.title;
-      const m=document.createElement("div"); m.className="meta";
-      const k=document.createElement("span"); k.className="tag"+(d.kind==="Older version"?" old":""); k.textContent=d.kind;
-      m.appendChild(k);
-      if(d.n){ const n=document.createElement("span"); n.textContent=d.n+" questions"; m.appendChild(n); }
-      a.append(t,m); g.appendChild(a);
-    });
-    out.appendChild(g);
-  });
+  const r = route();
+  const view = $("view");
+  if(q){
+    const rows = DATA.filter(d=>(d.title+" "+d.course+" "+d.kind).toLowerCase().includes(q)).sort((a,b)=>a.course.localeCompare(b.course)||sortFn(a,b));
+    crumbs([{t:"Search results"}]);
+    view.innerHTML = rows.length ? '<div class="count">'+rows.length+' found</div><div class="grid">'+rows.map(card).join("")+'</div>' : '<div class="empty">Nothing matches that.</div>';
+    return;
+  }
+  $("sub").textContent = plural(DATA.length,"quiz")+" in total";
+  if(r.length===0){
+    crumbs([{t:"Home"}]);
+    view.innerHTML = '<div class="tiles">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
+    return;
+  }
+  const y = parseInt(r[0].replace(/\D/g,""),10) || 1;
+  if(r.length===1){
+    crumbs([{t:"Home",href:"#/"},{t:"Year "+y}]);
+    view.innerHTML = '<div class="tiles">'+[1,2].map(s=>{ const n=count(d=>d.year===y&&d.sem===s); return tile("#/y"+y+"/s"+s,"Sem "+s,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
+    return;
+  }
+  const s = parseInt(r[1].replace(/\D/g,""),10) || 1;
+  const inSem = DATA.filter(d=>d.year===y&&d.sem===s);
+  if(r.length===2){
+    crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s}]);
+    const cs = [...new Set(inSem.map(d=>d.course))].sort();
+    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz"))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
+    return;
+  }
+  const course = decodeURIComponent(r[2]);
+  const rows = inSem.filter(d=>d.course===course);
+  crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s,href:"#/y"+y+"/s"+s},{t:course}]);
+  const kinds = ["All",...KIND_ORDER.filter(k=>rows.some(d=>d.kind===k))];
+  if(!kinds.includes(kind)) kind="All";
+  const shown = rows.filter(d=>kind==="All"||d.kind===kind).sort(sortFn);
+  view.innerHTML = '<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
+  view.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; render(); });
 }
-$("q").addEventListener("input", e=>{ st.q=e.target.value.trim().toLowerCase(); render(); });
+$("q").addEventListener("input", e=>{ q=e.target.value.trim().toLowerCase(); render(); });
+window.addEventListener("hashchange", ()=>{ kind="All"; render(); window.scrollTo(0,0); });
 render();
 </script>
 </body>
