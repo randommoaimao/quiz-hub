@@ -9,11 +9,15 @@
     const p=new URLSearchParams(location.search), c=p.get("c")||"", n=Math.max(5,Math.min(60,+p.get("n")||20));
     const topics=(p.get("topics")||"").split("|").filter(Boolean);
     const d=await (await fetch("/drill/"+encodeURIComponent(c)+".json")).json();
-    let pool=d.questions.slice();
+    let pool=d.questions.slice(), mode=p.get("review")?"review":p.get("bm")?"bm":"";
+    const H=function(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+    if(mode==="review"){const qm=JSON.parse(localStorage.getItem("hub-q")||"{}"),now=Date.now();pool=pool.filter(q=>{const e=qm[H(q.q||"")];return e&&e.c===c&&e.d<=now});}
+    if(mode==="bm"){const keep={};Object.keys(d.idx||{}).forEach(id=>{let fl=[];try{fl=JSON.parse(localStorage.getItem("quizskill-"+id+"-flags")||"[]")}catch(e){}fl.forEach(i=>{const pi=d.idx[id][i];if(pi!==undefined)keep[pi]=1})});pool=pool.filter((q,i)=>keep[i]);}
+    if(mode&&!pool.length){m.innerHTML=(mode==="review"?"Nothing is due for review right now.":"You have no bookmarked questions yet.")+' <a href="/#/">Back to library</a>';return;}
     if(topics.length){const f=pool.filter(q=>topics.indexOf(q.topic||"General")>=0); if(f.length>=3) pool=f;}
     for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    const qs=pool.slice(0,n), weak=topics.length>0;
-    const Q={id:"mix-"+c,label:weak?"Weak topics":"Mixed",n_opts:d.n_opts,title:c+(weak?" Weak Topics Drill":" Mixed Drill"),
+    const qs=pool.slice(0,n), weak=topics.length>0, label=mode==="review"?"Review due":mode==="bm"?"Bookmarks":weak?"Weak topics":"Mixed";
+    const Q={id:"mix-"+c,label:label,n_opts:d.n_opts,title:c+" "+label+" Drill",
       eyebrow:c+" · "+(weak?"Weak topics":"Mixed drill"),heading:weak?"Your weak topics":"Mixed drill",
       sub:"A fresh random set of "+qs.length+" questions pulled from every "+c+" quiz"+(weak?", focused on the topics you scored lowest on.":"."),
       sources:["Random mix from all "+c+" quizzes"],questions:qs};
@@ -27,6 +31,11 @@
     html=html.slice(0,s)+js+html.slice(e);
     html=html.replace(/<title>[^<]*<\/title>/,"<title>"+Q.title+"</title>");
     document.open();document.write(html);document.close();
+    if(p.get("timed")){const total=Math.ceil(qs.length*1.2*60);setTimeout(function(){
+      const el=document.createElement("div");el.setAttribute("style","position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;z-index:99998;padding:10px 16px;border-radius:999px;background:#121629;border:1.5px solid #B4A5FF;color:#E6E8F2;font:700 18px/1 'IBM Plex Mono',monospace;display:none");document.body.appendChild(el);
+      let left=total,t=null;const paint=()=>{const mm=Math.floor(Math.abs(left)/60),ss=("0"+Math.abs(left)%60).slice(-2);el.textContent=left>=0?mm+":"+ss:"Time's up";if(left<0){el.style.borderColor="#E8456B";el.style.color="#FF8CA6"}};
+      document.addEventListener("click",function(ev){const b=ev.target.closest&&ev.target.closest("button");if(b&&b.id==="start-btn"&&!t){el.style.display="block";paint();t=setInterval(function(){left--;paint()},1000)}});
+    },300);}
   }catch(err){m.innerHTML='Could not build the drill. <a href="/">Back to library</a>';}
 })();
 </script></body></html>

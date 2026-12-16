@@ -58,6 +58,18 @@ h1{font-family:var(--f-display);font-size:clamp(30px,5vw,44px);line-height:1.05;
 .exam input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;color-scheme:dark}
 .days{font-family:var(--f-display);font-weight:800;font-size:26px;color:#F2C66D}
 .echips{display:flex;flex-wrap:wrap;gap:10px}.echips a{text-decoration:none;color:#F2C66D;border:1px solid #F2C66D;background:rgba(242,198,109,.12);border-radius:999px;padding:8px 14px;font-weight:700}
+
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.stat{border:1px solid var(--line-strong);background:var(--surface);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.stat .lab{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint)}
+.stat .num{font-family:var(--f-display);font-weight:800;font-size:44px;line-height:1}
+.stat .num small{font-size:18px;font-weight:600;color:var(--ink-soft);margin-left:6px}
+.stat.fun{background:linear-gradient(135deg,rgba(242,198,109,.14),transparent 70%),var(--surface)}
+.badge{font-family:var(--f-mono);font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--ink-soft)}
+.ring{display:flex;align-items:center;gap:14px}
+.bar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#B4A5FF,#5FD39A)}
+.btn.soft{background:#2B3157;color:var(--ink)}
+.file{color:var(--ink-soft);font-size:14px}
 .tiles.years{min-height:50vh}
 .exlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .exrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -181,10 +193,48 @@ function homeWeak(){
 }
 function courseTools(course){
   const ex=getExams(),e=ex[course],w=weakByCourse()[course];
-  let h='<div class="tools"><div class="panel"><h3>Mixed drill</h3><p>A fresh random set from every '+esc(course)+' quiz.</p><div class="btnrow">'+[10,20,30].map(n=>'<a class="btn alt" href="'+drillHref(course,n)+'">'+n+' questions</a>').join("")+'</div></div>';
+  let h='<div class="tools"><div class="panel"><h3>Mixed drill</h3><p>A fresh random set from every '+esc(course)+' quiz.</p><div class="btnrow">'+[10,20,30].map(n=>'<a class="btn alt" href="'+drillHref(course,n)+'">'+n+' questions</a>').join("")+'</div><div class="btnrow" style="margin-top:6px"><a class="btn soft" href="'+drillHref(course,20)+'&timed=1">Timed \u00b7 20 questions</a></div></div>';
   h+='<div class="panel"><h3>Exams and tests</h3>'+(examList(course).length?'<div class="exlist">'+examList(course).map((x,i)=>'<div class="exrow"><input type="text" class="exren" data-ren="'+i+'" value="'+esc(x.n).replace(/"/g,"&quot;")+'" aria-label="Rename"><span>'+esc(x.d)+'</span><span class="days sm">'+esc(daysTxt(x.k))+'</span><button type="button" class="btn alt sm" data-del="'+i+'" aria-label="Remove '+esc(x.n)+'">Remove</button></div>').join("")+'</div>':'<p>Add midterms, CAs and finals to see countdowns.</p>')+'<div class="exam"><input type="text" id="exn" list="exnames" placeholder="Midterm, CA1, Final" aria-label="Test name"><datalist id="exnames"><option value="Midterm"><option value="CA1"><option value="CA2"><option value="Quiz"><option value="Final"></datalist><input type="date" id="exd" aria-label="Date"><button type="button" class="btn" id="exadd">Add</button></div></div></div>';
   if(w)h+=weakPanel(course,w,false);
   return h;
+}
+
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+const dayStr=o=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)};
+function streakInfo(){const dy=LS("hub-days",{});let o=dy[dayStr(0)]?0:1,n=0;while(dy[dayStr(o)]){n++;o++}return {streak:n,today:dy[dayStr(0)]||0}}
+const getGoal=()=>LS("hub-goal",20);
+function dueByCourse(){const m=LS("hub-q",{}),now=Date.now(),o={};for(const h in m){const e=m[h];if(e&&e.c&&e.d<=now)o[e.c]=(o[e.c]||0)+1}return o}
+function todayRow(){
+  const due=dueByCourse(),cs=Object.keys(due),tot=cs.reduce((a,c)=>a+due[c],0),st=streakInfo(),g=getGoal(),pct=Math.min(1,st.today/g),R=34,C=2*Math.PI*R;
+  let h='<div class="sec">Study</div><div class="stats"><div class="stat"><span class="lab">Review due</span><div class="num">'+tot+'<small>'+(tot===1?"question":"questions")+'</small></div>'+(cs.length?'<div class="btnrow">'+cs.map(c=>'<a class="btn alt sm" href="'+drillHref(c,20)+'&review=1">'+esc(c)+' \u00b7 '+due[c]+'</a>').join("")+'</div>':'<div style="color:var(--ink-soft);font-size:15px">Questions you miss come back here on a schedule.</div>')+'</div></div>';
+  h+='<div class="sec">Just for fun</div><div class="stats"><div class="stat fun"><span class="lab">Streak</span><div class="num">'+st.streak+'<small>'+(st.streak===1?"day":"days")+'</small></div><div style="color:var(--ink-soft);font-size:15px">'+(st.today?"Nice, you have studied today.":"Answer a quiz today to keep it going.")+'</div></div>';
+  h+='<div class="stat fun"><span class="lab">Daily goal</span><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="#222844" stroke-width="9"/><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="#5FD39A" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 42 42)"/></svg><div><div class="num" style="font-size:32px">'+st.today+'<small>/ '+g+'</small></div><div class="btnrow" style="margin-top:6px"><button type="button" class="btn soft sm" id="gminus" aria-label="Lower goal">\u2212 5</button><button type="button" class="btn soft sm" id="gplus" aria-label="Raise goal">+ 5</button></div></div></div></div></div>';
+  return h;
+}
+function backupPanel(){return '<div class="sec">Backup</div><div class="panel"><h3>Move your progress</h3><p>Scores, bookmarks, exam dates and review schedule live on this device. Export them here and import them on another.</p><div class="exam"><button type="button" class="btn alt" id="bexp">Export</button><label class="btn soft" for="bimp">Import</label><input type="file" id="bimp" accept="application/json" style="position:absolute;left:-9999px"><span class="file" id="bmsg"></span></div></div>'}
+function wireHome(){
+  const gm=$("gminus"),gp=$("gplus");
+  if(gm)gm.onclick=()=>{try{localStorage.setItem("hub-goal",JSON.stringify(Math.max(5,getGoal()-5)))}catch(e){}render()};
+  if(gp)gp.onclick=()=>{try{localStorage.setItem("hub-goal",JSON.stringify(getGoal()+5))}catch(e){}render()};
+  const be=$("bexp");
+  if(be)be.onclick=()=>{const o={};try{Object.keys(localStorage).forEach(k=>{if(/^(quizskill-|hub-)/.test(k))o[k]=localStorage.getItem(k)})}catch(e){}
+    const u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="quiz-library-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$("bmsg").textContent=Object.keys(o).length+" items exported."};
+  const bi=$("bimp");
+  if(bi)bi.onchange=()=>{const f=bi.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);let n=0;Object.keys(o).forEach(k=>{if(/^(quizskill-|hub-)/.test(k)&&typeof o[k]==="string"){localStorage.setItem(k,o[k]);n++}});$("bmsg").textContent=n+" items imported.";setTimeout(render,600)}catch(e){$("bmsg").textContent="That file could not be read."}})};
+}
+const poolCache={};
+function loadPool(c){return poolCache[c]||(poolCache[c]=fetch("/drill/"+encodeURIComponent(c)+".json").then(r=>r.json()))}
+const hashQ=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)};
+function fillProgress(course){
+  const box=$("cprog");if(!box)return;
+  loadPool(course).then(d=>{
+    if(!$("cprog"))return;
+    const m=LS("hub-q",{}),now=Date.now();let got=0,due=0;
+    d.questions.forEach(q=>{const e=m[hashQ(q.q||"")];if(e&&e.c===course){if(e.b>=1)got++;if(e.d<=now)due++}});
+    const keep={};Object.keys(d.idx||{}).forEach(id=>{let fl=LS("quizskill-"+id+"-flags",[]);fl.forEach(i=>{if(d.idx[id][i]!==undefined)keep[d.idx[id][i]]=1})});
+    const bm=Object.keys(keep).length,tot=d.questions.length,pct=tot?Math.round(got/tot*100):0;
+    box.innerHTML='<div class="tools"><div class="panel"><h3>Progress</h3><p>'+got+' of '+tot+' questions answered correctly at least once.</p><div class="bar" role="img" aria-label="'+pct+' percent"><i style="width:'+pct+'%"></i></div><div class="btnrow" style="margin-top:10px">'+(due?'<a class="btn" href="'+drillHref(course,20)+'&review=1">Review due \u00b7 '+due+'</a>':'<span class="badge">Nothing due for review</span>')+(bm?'<a class="btn soft" href="'+drillHref(course,20)+'&bm=1">Bookmarks \u00b7 '+bm+'</a>':'<span class="badge">No bookmarks yet</span>')+'</div></div></div>';
+  }).catch(()=>{});
 }
 function route(){ return location.hash.replace(/^#\/?/,"").split("/").filter(Boolean); }
 function go(p){ location.hash = "#/"+p.join("/"); }
@@ -218,7 +268,7 @@ function render(){
   if(r.length===0){
     setBack("");
     crumbs([{t:"Home"}]);
-    view.innerHTML = homeExtras()+'<div class="sec">Library</div><div class="tiles years">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>'+homeWeak();
+    view.innerHTML = todayRow()+homeExtras()+'<div class="sec">Library</div><div class="tiles years">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>'+homeWeak()+backupPanel();wireHome();
     return;
   }
   const y = parseInt(r[0].replace(/\D/g,""),10) || 1;
@@ -244,7 +294,8 @@ function render(){
   const kinds = ["All",...KIND_ORDER.filter(k=>rows.some(d=>d.kind===k))];
   if(!kinds.includes(kind)) kind="All";
   const shown = rows.filter(d=>kind==="All"||d.kind===kind).sort(sortFn);
-  view.innerHTML = courseTools(course)+'<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
+  view.innerHTML = courseTools(course)+'<div id="cprog"></div>'+'<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
+  fillProgress(course);
   const exadd=$("exadd");if(exadd){exadd.onclick=()=>{const d=$("exd").value;if(!d)return;const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l.push({d,n:($("exn").value.trim()||"Exam")});x[course]=l;saveExams(x);render()};
     view.querySelectorAll("[data-ren]").forEach(inp=>inp.onchange=()=>{const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l[+inp.dataset.ren].n=inp.value.trim()||"Exam";x[course]=l;saveExams(x);render()});
     view.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l.splice(+b.dataset.del,1);x[course]=l;saveExams(x);render()})}

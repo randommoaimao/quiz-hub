@@ -80,11 +80,25 @@ for it in items:
     s = s.replace("</body>", START_BLOCK + "</body>", 1) if "</body>" in s else s + START_BLOCK
     p.write_text(s, encoding="utf-8")
 TRACK_MARK = "<!--hub-track-->"
-TRACK = TRACK_MARK + """<script>(function(){try{var Q=QUIZ,k="hub-recent",a=JSON.parse(localStorage.getItem(k)||"[]");a=a.filter(function(x){return x.id!==Q.id});a.unshift({id:Q.id,t:Date.now(),u:location.pathname+location.search,ti:Q.title,n:Q.questions.length});localStorage.setItem(k,JSON.stringify(a.slice(0,12)))}catch(e){}})();</script>"""
+TRACK_TPL = TRACK_MARK + """<script>(function(){try{var Q=QUIZ,C="__C__",k="hub-recent",a=JSON.parse(localStorage.getItem(k)||"[]");a=a.filter(function(x){return x.id!==Q.id});a.unshift({id:Q.id,t:Date.now(),u:location.pathname+location.search,ti:Q.title,n:Q.questions.length});localStorage.setItem(k,JSON.stringify(a.slice(0,12)))}catch(e){}
+function H(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+var IV=[0,1,2,4,8,16];
+function rec(){try{
+if(typeof state==="undefined"||!state.done||!state.hubKey)return;
+var m=JSON.parse(localStorage.getItem("hub-q")||"{}"),now=Date.now(),seen=JSON.parse(localStorage.getItem("hub-seen")||"{}"),days=JSON.parse(localStorage.getItem("hub-days")||"{}");
+state.order.forEach(function(_,n){var q=qAt(n),r=state.recs[n];if(r.t==="short"&&r.marks===null)return;
+var h=H(q.q||""),e=m[h]||{b:0,pb:0,a:""},base=e.a===state.hubKey?e.pb:e.b,ok=marksAt(n)>=1,nb=ok?Math.min(5,base+1):0;
+m[h]={c:C,b:nb,pb:base,a:state.hubKey,d:now+IV[nb]*864e5}});
+if(!seen[state.hubKey]){var d=new Date(),ds=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2);days[ds]=(days[ds]||0)+state.order.length;seen[state.hubKey]=1;var ks=Object.keys(seen);if(ks.length>300)ks.slice(0,100).forEach(function(x){delete seen[x]})}
+localStorage.setItem("hub-q",JSON.stringify(m));localStorage.setItem("hub-seen",JSON.stringify(seen));localStorage.setItem("hub-days",JSON.stringify(days))}catch(e){}}
+try{var _p=paintTopics;paintTopics=function(){var r=_p.apply(this,arguments);rec();return r};
+var _a=recordAttempt;recordAttempt=function(){state.hubKey=Q.id+":"+Date.now();return _a.apply(this,arguments)}}catch(e){}
+})();</script>"""
 for it in items:
     p = root / it["url"]
     s = p.read_text(encoding="utf-8", errors="ignore")
     s = re.sub(re.escape(TRACK_MARK) + r"<script>.*?</script>", "", s, flags=re.S)
+    TRACK = TRACK_TPL.replace("__C__", it["course"])
     s = s.replace("</body>", TRACK + "</body>", 1) if "</body>" in s else s + TRACK
     p.write_text(s, encoding="utf-8")
 # mixed-drill question pools, one per course (older versions skipped, duplicate stems dropped)
@@ -99,14 +113,15 @@ for it in items:
     if not m: continue
     try: obj, _ = json.JSONDecoder().raw_decode(txt[m.end():])
     except Exception: continue
-    P = pools.setdefault(it["course"], dict(tpl=it["url"], n_opts=4, seen=set(), questions=[]))
+    P = pools.setdefault(it["course"], dict(tpl=it["url"], n_opts=4, seen={}, questions=[], idx={}))
     P["n_opts"] = max(P["n_opts"], obj.get("n_opts", 4))
     for q in obj.get("questions", []):
         key = q.get("q", "")
-        if key in P["seen"]: continue
-        P["seen"].add(key); P["questions"].append(q)
+        if key not in P["seen"]:
+            P["seen"][key] = len(P["questions"]); P["questions"].append(q)
+        if it.get("qid"): P["idx"].setdefault(it["qid"], []).append(P["seen"][key])
 for c, P in pools.items():
-    (dd / (c + ".json")).write_text(json.dumps(dict(tpl=P["tpl"], n_opts=P["n_opts"], questions=P["questions"]), ensure_ascii=False), encoding="utf-8")
+    (dd / (c + ".json")).write_text(json.dumps(dict(tpl=P["tpl"], n_opts=P["n_opts"], questions=P["questions"], idx=P["idx"]), ensure_ascii=False), encoding="utf-8")
 # service worker for offline use
 import hashlib
 from urllib.parse import quote
