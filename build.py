@@ -28,7 +28,8 @@ for p in sorted(qdir.rglob("*.html")):
     ys = re.search(r"Y(\d)S(\d)", rel)
     year = int(ys.group(1)) if ys else 1
     sem = int(ys.group(2)) if ys else 1
-    items.append(dict(year=year, sem=sem, title=title, url=rel, course=course, kind=kind, n=n, week=week,
+    qm = re.search(r'const QUIZ\s*=\s*\{\s*"id"\s*:\s*"([^"]+)"', txt)
+    items.append(dict(qid=qm.group(1) if qm else None, year=year, sem=sem, title=title, url=rel, course=course, kind=kind, n=n, week=week,
                       mtime=int(p.stat().st_mtime)))
 MARK = "<!--hub-back-->"
 for it in items:
@@ -78,6 +79,41 @@ for it in items:
         continue
     s = s.replace("</body>", START_BLOCK + "</body>", 1) if "</body>" in s else s + START_BLOCK
     p.write_text(s, encoding="utf-8")
+TRACK_MARK = "<!--hub-track-->"
+TRACK = TRACK_MARK + """<script>(function(){try{var Q=QUIZ,k="hub-recent",a=JSON.parse(localStorage.getItem(k)||"[]");a=a.filter(function(x){return x.id!==Q.id});a.unshift({id:Q.id,t:Date.now(),u:location.pathname+location.search,ti:Q.title,n:Q.questions.length});localStorage.setItem(k,JSON.stringify(a.slice(0,12)))}catch(e){}})();</script>"""
+for it in items:
+    p = root / it["url"]
+    s = p.read_text(encoding="utf-8", errors="ignore")
+    s = re.sub(re.escape(TRACK_MARK) + r"<script>.*?</script>", "", s, flags=re.S)
+    s = s.replace("</body>", TRACK + "</body>", 1) if "</body>" in s else s + TRACK
+    p.write_text(s, encoding="utf-8")
+# mixed-drill question pools, one per course (older versions skipped, duplicate stems dropped)
+import shutil
+dd = root / "drill"
+shutil.rmtree(dd, ignore_errors=True); dd.mkdir()
+pools = {}
+for it in items:
+    if it["kind"] == "Older version": continue
+    txt = (root / it["url"]).read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r"const QUIZ\s*=\s*", txt)
+    if not m: continue
+    try: obj, _ = json.JSONDecoder().raw_decode(txt[m.end():])
+    except Exception: continue
+    P = pools.setdefault(it["course"], dict(tpl=it["url"], n_opts=4, seen=set(), questions=[]))
+    P["n_opts"] = max(P["n_opts"], obj.get("n_opts", 4))
+    for q in obj.get("questions", []):
+        key = q.get("q", "")
+        if key in P["seen"]: continue
+        P["seen"].add(key); P["questions"].append(q)
+for c, P in pools.items():
+    (dd / (c + ".json")).write_text(json.dumps(dict(tpl=P["tpl"], n_opts=P["n_opts"], questions=P["questions"]), ensure_ascii=False), encoding="utf-8")
+# service worker for offline use
+import hashlib
+from urllib.parse import quote
+urls = ["/", "/drill.html", "/manifest.webmanifest", "/icon-512.png", "/apple-touch-icon.png"] + ["/" + quote(i["url"]) for i in items] + ["/drill/" + c + ".json" for c in pools]
+ver = hashlib.md5(("".join(urls) + "".join(str((root / i["url"]).stat().st_size) for i in items) + (root / "template.html").read_text(encoding="utf-8") + (root / "drill.html").read_text(encoding="utf-8")).encode()).hexdigest()[:10]
+sw = (root / "sw.template.js").read_text(encoding="utf-8").replace("__V__", ver).replace("__URLS__", json.dumps(urls))
+(root / "sw.js").write_text(sw, encoding="utf-8")
 tpl = (root / "template.html").read_text(encoding="utf-8")
 (root / "index.html").write_text(tpl.replace("__DATA__", json.dumps(items)), encoding="utf-8")
 print(f"{len(items)} quizzes -> index.html")

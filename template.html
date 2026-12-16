@@ -38,6 +38,27 @@ h1{font-family:var(--f-display);font-size:clamp(30px,5vw,44px);line-height:1.05;
 .hero-chips{display:flex;flex-wrap:wrap;gap:8px}
 .hero-chips i{font-style:normal;font-family:var(--f-mono);font-size:13px;padding:6px 14px;border-radius:999px;color:var(--c);border:1px solid var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .hero-art{width:clamp(84px,18vw,150px);height:auto;flex:none;transform:rotate(6deg);box-shadow:0 14px 40px rgba(0,0,0,.5);border-radius:26%}
+
+.sec{margin:26px 0 8px;font-family:var(--f-mono);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-faint)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.rc{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;border-radius:14px;padding:16px;border:1px solid var(--line-strong);background:linear-gradient(135deg,rgba(180,165,255,.16),transparent 70%),var(--surface)}
+.rc:hover{border-color:var(--accent)}
+.rc b{font-size:16.5px;line-height:1.25}.rc small{font-family:var(--f-mono);font-size:12.5px;color:#F2C66D}
+.panel{border:1px solid var(--line-strong);background:var(--surface);border-radius:16px;padding:16px;margin-top:8px}
+.panel h3{margin:0 0 4px;font-family:var(--f-display);font-size:20px}
+.panel p{margin:0 0 10px;color:var(--ink-soft);font-size:15px}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.wchips i{font-style:normal;font-size:14.5px;padding:6px 12px;border-radius:999px;border:1px solid #E8456B;color:#FF8CA6;background:rgba(232,69,107,.12)}
+.wchips i em{font-style:normal;font-family:var(--f-mono);font-size:12px;margin-left:6px;opacity:.85}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 18px;border-radius:999px;border:0;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:15.5px;text-decoration:none;cursor:pointer}
+.btn.alt{background:#F2C66D;color:#1A1400}.btn.red{background:#E8456B;color:#fff}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.exam{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.exam input{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-size:16px;color-scheme:dark}
+.days{font-family:var(--f-display);font-weight:800;font-size:26px;color:#F2C66D}
+.echips{display:flex;flex-wrap:wrap;gap:10px}.echips a{text-decoration:none;color:#F2C66D;border:1px solid #F2C66D;background:rgba(242,198,109,.12);border-radius:999px;padding:8px 14px;font-weight:700}
+.tiles.years{min-height:50vh}
 .search{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:17px}
 .search:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -106,6 +127,57 @@ const count = f => DATA.filter(f).length;
 const plural = (n,w) => n+" "+(n===1?w:(w==="quiz"?"quizzes":w+"s"));
 let q = "", kind = "All";
 
+
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const bestOf=id=>{try{const v=localStorage.getItem("quizskill-"+id+"-best");return v===null?null:parseFloat(v)}catch(e){return null}};
+const getExams=()=>LS("hub-exams",{});
+const daysTo=s=>Math.ceil((new Date(s+"T00:00:00")-new Date().setHours(0,0,0,0))/864e5);
+const daysTxt=n=>n<0?"exam passed":n===0?"exam today":n+(n===1?" day":" days")+" left";
+function weakByCourse(){
+  const idc={};DATA.forEach(d=>{if(d.qid)idc[d.qid]=d.course});
+  const out={};
+  try{Object.keys(localStorage).forEach(k=>{
+    const m=k.match(/^quizskill-(.+)-topics$/);if(!m)return;
+    const id=m[1],course=idc[id]||(id.indexOf("mix-")===0?id.slice(4):null);if(!course)return;
+    const h=LS(k,[]);let last=null;
+    for(let i=h.length-1;i>=0;i--){if(h[i]&&h[i].topics&&Object.keys(h[i].topics).length){last=h[i];break}}
+    if(!last)return;
+    const o=out[course]=out[course]||{};
+    for(const t in last.topics){const g=last.topics[t][0],n=last.topics[t][1];const e=o[t]=o[t]||[0,0];e[0]+=g;e[1]+=n}
+  })}catch(e){}
+  const res={};
+  for(const c in out){
+    const l=Object.keys(out[c]).map(t=>({t,p:out[c][t][0]/out[c][t][1],n:out[c][t][1]})).filter(x=>x.p<0.7&&x.n>=2).sort((a,b)=>a.p-b.p).slice(0,6);
+    if(l.length)res[c]=l;
+  }
+  return res;
+}
+const drillHref=(c,n,topics)=>"/drill.html?c="+encodeURIComponent(c)+"&n="+n+(topics?"&topics="+encodeURIComponent(topics.join("|")):"");
+function weakPanel(c,l,full){
+  return '<div class="panel"><h3>'+(full?esc(c)+' \u00b7 ':'')+'Weak topics</h3><p>Lowest scores from your latest attempts.</p><div class="wchips">'+l.map(x=>'<i>'+esc(x.t)+'<em>'+Math.round(x.p*100)+'%</em></i>').join("")+'</div><a class="btn red" href="'+drillHref(c,15,l.map(x=>x.t))+'">Drill these topics</a></div>';
+}
+function homeExtras(){
+  let h="";
+  const rec=LS("hub-recent",[]).slice(0,4);
+  if(rec.length){
+    h+='<div class="sec">Pick up where you left off</div><div class="strip">'+rec.map(r=>{const b=bestOf(r.id);return '<a class="rc" href="'+esc(r.u)+'"><b>'+esc(r.ti||"Quiz")+'</b><small>'+(b!==null&&r.n?"Best "+(Math.round(b*10)/10)+" / "+r.n:"Not finished yet")+'</small></a>'}).join("")+'</div>';
+  }
+  const ex=getExams(),el=Object.keys(ex).map(c=>({c,d:daysTo(ex[c])})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d);
+  if(el.length)h+='<div class="sec">Exam countdown</div><div class="echips">'+el.map(x=>{const it=DATA.find(d=>d.course===x.c);return '<a href="#/y'+(it?it.year:1)+'/s'+(it?it.sem:1)+'/'+encodeURIComponent(x.c)+'">'+esc(x.c)+' \u00b7 '+daysTxt(x.d)+'</a>'}).join("")+'</div>';
+  return h;
+}
+function homeWeak(){
+  const w=weakByCourse(),cs=Object.keys(w);
+  if(!cs.length)return '<div class="sec">Weak topics</div><div class="panel"><p style="margin:0">Finish a quiz and your weakest topics show up here, with a one-tap drill.</p></div>';
+  return '<div class="sec">Weak topics</div>'+cs.map(c=>weakPanel(c,w[c],true)).join("");
+}
+function courseTools(course){
+  const ex=getExams(),e=ex[course],w=weakByCourse()[course];
+  let h='<div class="tools"><div class="panel"><h3>Mixed drill</h3><p>A fresh random set from every '+esc(course)+' quiz.</p><div class="btnrow">'+[10,20,30].map(n=>'<a class="btn alt" href="'+drillHref(course,n)+'">'+n+' questions</a>').join("")+'</div></div>';
+  h+='<div class="panel"><h3>Exam date</h3><div class="exam"><input type="date" id="exd" value="'+(e||"")+'" aria-label="Exam date for '+esc(course)+'">'+(e?'<span class="days">'+esc(daysTxt(daysTo(e)))+'</span>':'<span style="color:var(--ink-soft)">Set it to see a countdown.</span>')+'</div></div></div>';
+  if(w)h+=weakPanel(course,w,false);
+  return h;
+}
 function route(){ return location.hash.replace(/^#\/?/,"").split("/").filter(Boolean); }
 function go(p){ location.hash = "#/"+p.join("/"); }
 
@@ -138,7 +210,7 @@ function render(){
   if(r.length===0){
     setBack("");
     crumbs([{t:"Home"}]);
-    view.innerHTML = '<div class="tiles years">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
+    view.innerHTML = homeExtras()+'<div class="sec">Library</div><div class="tiles years">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>'+homeWeak();
     return;
   }
   const y = parseInt(r[0].replace(/\D/g,""),10) || 1;
@@ -154,7 +226,7 @@ function render(){
     setBack("#/y"+y);
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s}]);
     const cs = [...new Set(inSem.map(d=>d.course))].sort();
-    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz"))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
+    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz")+(getExams()[c]&&daysTo(getExams()[c])>=0?" \u00b7 "+daysTxt(daysTo(getExams()[c])):""))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
     return;
   }
   const course = decodeURIComponent(r[2]);
@@ -164,13 +236,15 @@ function render(){
   const kinds = ["All",...KIND_ORDER.filter(k=>rows.some(d=>d.kind===k))];
   if(!kinds.includes(kind)) kind="All";
   const shown = rows.filter(d=>kind==="All"||d.kind===kind).sort(sortFn);
-  view.innerHTML = '<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
+  view.innerHTML = courseTools(course)+'<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
+  const exd=$("exd");if(exd)exd.onchange=()=>{const x=getExams();if(exd.value)x[course]=exd.value;else delete x[course];try{localStorage.setItem("hub-exams",JSON.stringify(x))}catch(e){}render()};
   view.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; render(); });
 }
 $("backwrap").addEventListener("click",()=>{ if(q){ q=""; $("q").value=""; } });
 $("q").addEventListener("input", e=>{ q=e.target.value.trim().toLowerCase(); render(); });
 window.addEventListener("hashchange", ()=>{ kind="All"; render(); window.scrollTo(0,0); });
 render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 </script>
 </body>
 </html>

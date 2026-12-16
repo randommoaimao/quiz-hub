@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Building drill…</title>
+<style>body{margin:0;background:#0B0E1A;color:#E6E8F2;font:18px system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center}a{color:#F2C66D}</style></head>
+<body><p id="m">Building your drill…</p>
+<script>
+(async function(){
+  const m=document.getElementById("m");
+  try{
+    const p=new URLSearchParams(location.search), c=p.get("c")||"", n=Math.max(5,Math.min(60,+p.get("n")||20));
+    const topics=(p.get("topics")||"").split("|").filter(Boolean);
+    const d=await (await fetch("/drill/"+encodeURIComponent(c)+".json")).json();
+    let pool=d.questions.slice();
+    if(topics.length){const f=pool.filter(q=>topics.indexOf(q.topic||"General")>=0); if(f.length>=3) pool=f;}
+    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+    const qs=pool.slice(0,n), weak=topics.length>0;
+    const Q={id:"mix-"+c,label:weak?"Weak topics":"Mixed",n_opts:d.n_opts,title:c+(weak?" Weak Topics Drill":" Mixed Drill"),
+      eyebrow:c+" · "+(weak?"Weak topics":"Mixed drill"),heading:weak?"Your weak topics":"Mixed drill",
+      sub:"A fresh random set of "+qs.length+" questions pulled from every "+c+" quiz"+(weak?", focused on the topics you scored lowest on.":"."),
+      sources:["Random mix from all "+c+" quizzes"],questions:qs};
+    let html=await (await fetch("/"+encodeURI(d.tpl))).text();
+    const mm=/const QUIZ\s*=\s*/.exec(html); if(!mm) throw 0;
+    let s=mm.index+mm[0].length, depth=0, inStr=false, esc=false, e=s;
+    for(;e<html.length;e++){const ch=html[e];
+      if(inStr){ if(esc)esc=false; else if(ch==="\\")esc=true; else if(ch==='"')inStr=false; continue;}
+      if(ch==='"')inStr=true; else if(ch==="{")depth++; else if(ch==="}"){depth--; if(depth===0){e++;break;}}}
+    const js=JSON.stringify(Q).replace(/</g,"\\u003c");
+    html=html.slice(0,s)+js+html.slice(e);
+    html=html.replace(/<title>[^<]*<\/title>/,"<title>"+Q.title+"</title>");
+    document.open();document.write(html);document.close();
+  }catch(err){m.innerHTML='Could not build the drill. <a href="/">Back to library</a>';}
+})();
+</script></body></html>
