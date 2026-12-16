@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <rect width="1024" height="1024" fill="#000000"/>
   <g fill="none" stroke="#E5262E" stroke-width="38" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M200 440 L262 290 L324 440 M222 392 H302"/>
-    <line x1="420" y1="365" x2="590" y2="365"/>
-    <path d="M222 530 V680 M222 530 H282 Q330 530 330 568 Q330 604 282 604 H222 M282 604 Q340 604 340 642 Q340 680 282 680 H222"/>
-    <line x1="420" y1="605" x2="590" y2="605"/>
-    <path d="M300 760 Q470 900 650 722"/>
+    <path d="M110 440 L172 290 L234 440 M132 392 H212"/>
+    <line x1="320" y1="365" x2="610" y2="365"/>
+    <path d="M132 530 V680 M132 530 H192 Q240 530 240 568 Q240 604 192 604 H132 M192 604 Q250 604 250 642 Q250 680 192 680 H132"/>
+    <line x1="320" y1="605" x2="600" y2="605"/>
+    <path d="M230 760 Q450 910 650 722"/>
   </g>
   <g transform="translate(655 715) rotate(17) translate(0 -480)">
     <path d="M-56 0 H56 V360 L0 480 L-56 360 Z" fill="#FFFFFF"/>
