@@ -59,6 +59,11 @@ h1{font-family:var(--f-display);font-size:clamp(30px,5vw,44px);line-height:1.05;
 .days{font-family:var(--f-display);font-weight:800;font-size:26px;color:#F2C66D}
 .echips{display:flex;flex-wrap:wrap;gap:10px}.echips a{text-decoration:none;color:#F2C66D;border:1px solid #F2C66D;background:rgba(242,198,109,.12);border-radius:999px;padding:8px 14px;font-weight:700}
 .tiles.years{min-height:50vh}
+.exlist{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.exrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.exren{min-height:40px;width:150px;padding:6px 10px;border-radius:10px;border:1px solid var(--line-strong);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;font-size:16px}.exrow span{color:var(--ink-soft);font-family:var(--f-mono);font-size:13.5px}
+.days.sm{font-size:16px;margin-left:auto}.btn.sm{min-height:40px;padding:6px 14px;font-size:14px}
+.exam input[type=text]{min-width:150px;flex:1}
 .search{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:inherit;font-size:17px}
 .search:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -130,7 +135,10 @@ let q = "", kind = "All";
 
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const bestOf=id=>{try{const v=localStorage.getItem("quizskill-"+id+"-best");return v===null?null:parseFloat(v)}catch(e){return null}};
-const getExams=()=>LS("hub-exams",{});
+const getExams=()=>{const raw=LS("hub-exams",{}),o={};for(const c in raw){const v=raw[c];o[c]=Array.isArray(v)?v:(v?[{d:v,n:"Exam"}]:[])}return o};
+const saveExams=x=>{try{localStorage.setItem("hub-exams",JSON.stringify(x))}catch(e){}};
+const examList=c=>(getExams()[c]||[]).map(e=>({d:e.d,n:e.n,k:daysTo(e.d)})).sort((a,b)=>a.d.localeCompare(b.d));
+const nextExam=c=>examList(c).filter(e=>e.k>=0)[0];
 const daysTo=s=>Math.ceil((new Date(s+"T00:00:00")-new Date().setHours(0,0,0,0))/864e5);
 const daysTxt=n=>n<0?"exam passed":n===0?"exam today":n+(n===1?" day":" days")+" left";
 function weakByCourse(){
@@ -162,8 +170,8 @@ function homeExtras(){
   if(rec.length){
     h+='<div class="sec">Pick up where you left off</div><div class="strip">'+rec.map(r=>{const b=bestOf(r.id);return '<a class="rc" href="'+esc(r.u)+'"><b>'+esc(r.ti||"Quiz")+'</b><small>'+(b!==null&&r.n?"Best "+(Math.round(b*10)/10)+" / "+r.n:"Not finished yet")+'</small></a>'}).join("")+'</div>';
   }
-  const ex=getExams(),el=Object.keys(ex).map(c=>({c,d:daysTo(ex[c])})).filter(x=>x.d>=0).sort((a,b)=>a.d-b.d);
-  if(el.length)h+='<div class="sec">Exam countdown</div><div class="echips">'+el.map(x=>{const it=DATA.find(d=>d.course===x.c);return '<a href="#/y'+(it?it.year:1)+'/s'+(it?it.sem:1)+'/'+encodeURIComponent(x.c)+'">'+esc(x.c)+' \u00b7 '+daysTxt(x.d)+'</a>'}).join("")+'</div>';
+  const el=[];Object.keys(getExams()).forEach(c=>examList(c).forEach(e=>{if(e.k>=0)el.push({c,n:e.n,k:e.k})}));el.sort((a,b)=>a.k-b.k);
+  if(el.length)h+='<div class="sec">Coming up</div><div class="echips">'+el.slice(0,8).map(x=>{const it=DATA.find(d=>d.course===x.c);return '<a href="#/y'+(it?it.year:1)+'/s'+(it?it.sem:1)+'/'+encodeURIComponent(x.c)+'">'+esc(x.c)+' '+esc(x.n)+' \u00b7 '+daysTxt(x.k)+'</a>'}).join("")+'</div>';
   return h;
 }
 function homeWeak(){
@@ -174,7 +182,7 @@ function homeWeak(){
 function courseTools(course){
   const ex=getExams(),e=ex[course],w=weakByCourse()[course];
   let h='<div class="tools"><div class="panel"><h3>Mixed drill</h3><p>A fresh random set from every '+esc(course)+' quiz.</p><div class="btnrow">'+[10,20,30].map(n=>'<a class="btn alt" href="'+drillHref(course,n)+'">'+n+' questions</a>').join("")+'</div></div>';
-  h+='<div class="panel"><h3>Exam date</h3><div class="exam"><input type="date" id="exd" value="'+(e||"")+'" aria-label="Exam date for '+esc(course)+'">'+(e?'<span class="days">'+esc(daysTxt(daysTo(e)))+'</span>':'<span style="color:var(--ink-soft)">Set it to see a countdown.</span>')+'</div></div></div>';
+  h+='<div class="panel"><h3>Exams and tests</h3>'+(examList(course).length?'<div class="exlist">'+examList(course).map((x,i)=>'<div class="exrow"><input type="text" class="exren" data-ren="'+i+'" value="'+esc(x.n).replace(/"/g,"&quot;")+'" aria-label="Rename"><span>'+esc(x.d)+'</span><span class="days sm">'+esc(daysTxt(x.k))+'</span><button type="button" class="btn alt sm" data-del="'+i+'" aria-label="Remove '+esc(x.n)+'">Remove</button></div>').join("")+'</div>':'<p>Add midterms, CAs and finals to see countdowns.</p>')+'<div class="exam"><input type="text" id="exn" list="exnames" placeholder="Midterm, CA1, Final" aria-label="Test name"><datalist id="exnames"><option value="Midterm"><option value="CA1"><option value="CA2"><option value="Quiz"><option value="Final"></datalist><input type="date" id="exd" aria-label="Date"><button type="button" class="btn" id="exadd">Add</button></div></div></div>';
   if(w)h+=weakPanel(course,w,false);
   return h;
 }
@@ -226,7 +234,7 @@ function render(){
     setBack("#/y"+y);
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s}]);
     const cs = [...new Set(inSem.map(d=>d.course))].sort();
-    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz")+(getExams()[c]&&daysTo(getExams()[c])>=0?" \u00b7 "+daysTxt(daysTo(getExams()[c])):""))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
+    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz")+(nextExam(c)?" \u00b7 "+nextExam(c).n+" "+daysTxt(nextExam(c).k):""))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
     return;
   }
   const course = decodeURIComponent(r[2]);
@@ -237,7 +245,9 @@ function render(){
   if(!kinds.includes(kind)) kind="All";
   const shown = rows.filter(d=>kind==="All"||d.kind===kind).sort(sortFn);
   view.innerHTML = courseTools(course)+'<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
-  const exd=$("exd");if(exd)exd.onchange=()=>{const x=getExams();if(exd.value)x[course]=exd.value;else delete x[course];try{localStorage.setItem("hub-exams",JSON.stringify(x))}catch(e){}render()};
+  const exadd=$("exadd");if(exadd){exadd.onclick=()=>{const d=$("exd").value;if(!d)return;const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l.push({d,n:($("exn").value.trim()||"Exam")});x[course]=l;saveExams(x);render()};
+    view.querySelectorAll("[data-ren]").forEach(inp=>inp.onchange=()=>{const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l[+inp.dataset.ren].n=inp.value.trim()||"Exam";x[course]=l;saveExams(x);render()});
+    view.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const x=getExams(),l=examList(course).map(e=>({d:e.d,n:e.n}));l.splice(+b.dataset.del,1);x[course]=l;saveExams(x);render()})}
   view.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; render(); });
 }
 $("backwrap").addEventListener("click",()=>{ if(q){ q=""; $("q").value=""; } });
