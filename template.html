@@ -51,6 +51,9 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--f-mono);font-size:13px;color:var(--ink-soft);margin:0 0 14px;min-height:28px}
 .crumbs a{color:var(--accent);text-decoration:none;padding:6px 4px}
 .crumbs span{opacity:.5}
+.back{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:44px;margin:0 0 12px;text-decoration:none}
+.back:hover{border-color:var(--accent)}
+.back:active{transform:scale(.97)}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:8px}
 .tile{display:flex;flex-direction:column;justify-content:space-between;gap:18px;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-height:150px;transition:border-color .15s,background .15s}
 .tile:hover{border-color:var(--accent);background:var(--surface-2)}
@@ -68,6 +71,7 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
   <h1>Quiz Library</h1>
   <p class="sub" id="sub"></p>
   <input class="search" id="q" type="search" placeholder="Search all quizzes" autocomplete="off" aria-label="Search all quizzes">
+  <div id="backwrap"></div>
   <div class="crumbs" id="crumbs"></div>
   <div id="view"></div>
 </div>
@@ -92,6 +96,9 @@ function card(d){
 }
 const sortFn = (a,b)=> (a.week??99)-(b.week??99) || a.title.localeCompare(b.title,undefined,{numeric:true});
 
+function setBack(href){
+  $("backwrap").innerHTML = href ? '<a class="back" href="'+href+'">\u2190 Back</a>' : "";
+}
 function crumbs(parts){
   $("crumbs").innerHTML = parts.map((p,i)=> p.href ? '<a href="'+p.href+'">'+esc(p.t)+'</a>' : '<b>'+esc(p.t)+'</b>').join("<span>/</span>");
 }
@@ -101,18 +108,21 @@ function render(){
   const view = $("view");
   if(q){
     const rows = DATA.filter(d=>(d.title+" "+d.course+" "+d.kind).toLowerCase().includes(q)).sort((a,b)=>a.course.localeCompare(b.course)||sortFn(a,b));
+    setBack("#/"+r.join("/"));
     crumbs([{t:"Search results"}]);
     view.innerHTML = rows.length ? '<div class="count">'+rows.length+' found</div><div class="grid">'+rows.map(card).join("")+'</div>' : '<div class="empty">Nothing matches that.</div>';
     return;
   }
   $("sub").textContent = plural(DATA.length,"quiz")+" in total";
   if(r.length===0){
+    setBack("");
     crumbs([{t:"Home"}]);
     view.innerHTML = '<div class="tiles">'+years.map(y=>{ const n=count(d=>d.year===y); return tile("#/y"+y,"Year "+y,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
     return;
   }
   const y = parseInt(r[0].replace(/\D/g,""),10) || 1;
   if(r.length===1){
+    setBack("#/");
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y}]);
     view.innerHTML = '<div class="tiles">'+[1,2].map(s=>{ const n=count(d=>d.year===y&&d.sem===s); return tile("#/y"+y+"/s"+s,"Sem "+s,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
     return;
@@ -120,6 +130,7 @@ function render(){
   const s = parseInt(r[1].replace(/\D/g,""),10) || 1;
   const inSem = DATA.filter(d=>d.year===y&&d.sem===s);
   if(r.length===2){
+    setBack("#/y"+y);
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s}]);
     const cs = [...new Set(inSem.map(d=>d.course))].sort();
     view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz"))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
@@ -127,6 +138,7 @@ function render(){
   }
   const course = decodeURIComponent(r[2]);
   const rows = inSem.filter(d=>d.course===course);
+  setBack("#/y"+y+"/s"+s);
   crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s,href:"#/y"+y+"/s"+s},{t:course}]);
   const kinds = ["All",...KIND_ORDER.filter(k=>rows.some(d=>d.kind===k))];
   if(!kinds.includes(kind)) kind="All";
@@ -134,6 +146,7 @@ function render(){
   view.innerHTML = '<div class="row" role="group" aria-label="Filter by type">'+kinds.map(k=>'<button class="chip" type="button" data-k="'+esc(k)+'" aria-pressed="'+(k===kind)+'">'+esc(k)+'<small>'+(k==="All"?rows.length:rows.filter(d=>d.kind===k).length)+'</small></button>').join("")+'</div><div class="count">'+shown.length+' shown</div><div class="grid">'+shown.map(card).join("")+'</div>';
   view.querySelectorAll(".chip").forEach(b=>b.onclick=()=>{ kind=b.dataset.k; render(); });
 }
+$("backwrap").addEventListener("click",()=>{ if(q){ q=""; $("q").value=""; } });
 $("q").addEventListener("input", e=>{ q=e.target.value.trim().toLowerCase(); render(); });
 window.addEventListener("hashchange", ()=>{ kind="All"; render(); window.scrollTo(0,0); });
 render();
