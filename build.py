@@ -34,17 +34,49 @@ MARK = "<!--hub-back-->"
 for it in items:
     p = root / it["url"]
     s = p.read_text(encoding="utf-8", errors="ignore")
-    if MARK in s:
-        continue
+    s = re.sub(r"<!--hub-back-->.*?</a>", "", s, flags=re.S)
     href = "/#/y%d/s%d/%s" % (it["year"], it["sem"], it["course"])
     btn = (MARK + '<a id="hub-back" href="' + href + '" style="position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:99999;'
-           'display:inline-flex;align-items:center;gap:6px;padding:11px 18px;border-radius:999px;background:rgba(18,22,41,.92);color:#B4A5FF;'
-           'border:1px solid #323A5E;font:600 15px/1 system-ui,-apple-system,sans-serif;text-decoration:none;backdrop-filter:blur(8px);min-height:44px">'
+           'display:inline-flex;align-items:center;gap:6px;padding:14px 22px;border-radius:999px;background:#F2C66D;color:#1A1400;'
+           'border:0;font:700 16px/1 system-ui,-apple-system,sans-serif;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.45);min-height:48px">'
            '&#8592; Library</a>')
     if "</body>" in s:
         s = s.replace("</body>", btn + "</body>", 1)
     else:
         s += btn
+    p.write_text(s, encoding="utf-8")
+START_MARK = "<!--hub-start-->"
+START_BLOCK = START_MARK + """<style>
+#screen-start .meta-grid{display:none!important}
+.hub-info{display:flex;flex-direction:column;gap:14px}
+.hub-big{font-family:var(--f-display,system-ui);font-weight:800;font-size:clamp(34px,8vw,52px);line-height:1;letter-spacing:-.02em;color:var(--ink,#E6E8F2)}
+.hub-big em{font-style:normal;color:#E8456B}
+.hub-big span{color:#B4A5FF}
+.hub-chips{display:flex;flex-wrap:wrap;gap:10px}
+.hub-chip{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:clamp(16px,3.6vw,19px);padding:10px 16px;border-radius:999px;border:1.5px solid var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.hub-chip b{font-family:var(--f-mono,monospace);font-size:.8em;background:var(--c);color:#0B0E1A;border-radius:999px;padding:2px 9px}
+</style><script>
+(function(){
+  try{
+    var Q=(typeof QUIZ!=="undefined")?QUIZ:null; if(!Q) return;
+    var g=document.querySelector("#screen-start .meta-grid"); if(!g) return;
+    var cols=["#B4A5FF","#E8456B","#5FD39A","#F2C66D","#7DB4FF","#FF9F6B"], seen={}, order=[];
+    Q.questions.forEach(function(q){var k=q.topic||"General"; if(!seen[k]){seen[k]=0;order.push(k);} seen[k]++;});
+    var n=Q.questions.length, d=document.createElement("div"); d.className="hub-info";
+    var h=document.createElement("div"); h.className="hub-big";
+    h.innerHTML="<em>"+n+"</em> question"+(n===1?"":"s")+" <span>\u00b7</span> "+order.length+" topic"+(order.length===1?"":"s");
+    var c=document.createElement("div"); c.className="hub-chips";
+    order.forEach(function(k,i){var s=document.createElement("span"); s.className="hub-chip"; s.style.setProperty("--c",cols[i%cols.length]); s.textContent=k; var m=document.createElement("b"); m.textContent=seen[k]; s.appendChild(m); c.appendChild(s);});
+    d.appendChild(h); d.appendChild(c); g.parentNode.insertBefore(d,g);
+  }catch(e){}
+})();
+</script>"""
+for it in items:
+    p = root / it["url"]
+    s = p.read_text(encoding="utf-8", errors="ignore")
+    if START_MARK in s:
+        continue
+    s = s.replace("</body>", START_BLOCK + "</body>", 1) if "</body>" in s else s + START_BLOCK
     p.write_text(s, encoding="utf-8")
 tpl = (root / "template.html").read_text(encoding="utf-8")
 (root / "index.html").write_text(tpl.replace("__DATA__", json.dumps(items)), encoding="utf-8")
