@@ -367,7 +367,7 @@ function bodyMcq(n, q, rec){
   let out = '<div class="answers">' + opts + '</div>';
   if (show){
     const ok = marksAt(n) === 1;
-    const verdict = rec.d === null ? "✗ Not answered" : (ok ? "✓ Correct" : "✗ Not quite");
+    const verdict = ok ? "✓ Correct" : "Answer: " + LETTERS[slotAt(n).map.indexOf(q.ans)];
     out += '<div class="why"><div class="verdict ' + (ok ? "ok" : "no") + '">' + verdict + '</div><p>' + fmt(q.why) + '</p></div>';
   }
   return out;
@@ -411,7 +411,7 @@ function bodyMath(n, q, rec){
   if (q.hint && !locked) out += '<p class="hint">' + fmt(q.hint) + '</p>';
   if (!locked) return state.mode === "exam" ? out + '<p class="hint">Marked when you submit.</p>' : out;
   out += '<div class="why"><div class="verdict ' + (rec.ok ? "ok" : "no") + '">' +
-         (rec.ok ? "✓ Correct" : "✗ Not quite — answer: " + esc(String(q.answer)) + (q.unit ? " " + esc(q.unit) : "")) + '</div>';
+         (rec.ok ? "✓ Correct" : "Answer: " + esc(String(q.answer)) + (q.unit ? " " + esc(q.unit) : "")) + '</div>';
   if (q.steps && q.steps.length) out += '<ol class="steps">' + q.steps.map(s => '<li>' + fmt(s) + '</li>').join("") + '</ol>';
   if (q.why) out += '<p>' + fmt(q.why) + '</p>';
   return out + '</div>';
