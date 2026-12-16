@@ -2,10 +2,10 @@
   <rect width="1024" height="1024" fill="#000000"/>
   <g id="art" transform="translate(25.8 78.1) scale(0.9772)">
   <g stroke="#E5262E" stroke-width="44" stroke-linecap="round">
-    <line x1="190" y1="150" x2="420" y2="150"/>
-    <line x1="190" y1="320" x2="480" y2="320"/>
+    <line x1="190" y1="150" x2="583" y2="150"/>
+    <line x1="190" y1="320" x2="532" y2="320"/>
     <line x1="190" y1="490" x2="480" y2="490"/>
-    <line x1="190" y1="660" x2="370" y2="660"/>
+    <line x1="190" y1="660" x2="452" y2="660"/>
   </g>
   <g transform="translate(580 760) rotate(17) translate(0 -640)">
     <path d="M-62 0 H62 V490 L0 640 L-62 490 Z" fill="#FFFFFF"/>
