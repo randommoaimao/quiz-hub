@@ -101,6 +101,45 @@ for it in items:
     TRACK = TRACK_TPL.replace("__C__", it["course"])
     s = s.replace("</body>", TRACK + "</body>", 1) if "</body>" in s else s + TRACK
     p.write_text(s, encoding="utf-8")
+# per-option "why this is wrong" explanations, embedded into each quiz page
+def _H(s):
+    h = 5381; bb = s.encode("utf-16-le")
+    for i in range(0, len(bb), 2): h = ((h << 5) + h + (bb[i] | (bb[i+1] << 8))) & 0xFFFFFFFF
+    d = "0123456789abcdefghijklmnopqrstuvwxyz"; r = ""
+    while h: r = d[h % 36] + r; h //= 36
+    return r or "0"
+WR_MARK = "<!--hub-wrongs-->"
+WR_JS = WR_MARK + """<script>(function(){try{var W=__W__;
+function H(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+QUIZ.questions.forEach(function(q){var w=W[H(q.q||"")];if(w)q.wrongs=w});
+var _b=bodyMcq;bodyMcq=function(n,q,rec){var out=_b(n,q,rec);try{
+if(!shown(n)||rec.d===null||!q.wrongs)return out;
+var orig=slotAt(n).map[rec.d];if(orig===q.ans)return out;
+var w=q.wrongs[q.opts[orig]];if(!w)return out;
+var kl=slotAt(n).map.indexOf(q.ans),old="<p>"+fmt(q.why)+"</p>";
+if(out.indexOf(old)<0)return out;
+return out.replace(old,function(){return "<p><b>Why "+LETTERS[rec.d]+" is wrong:</b> "+fmt(w)+"</p><p><b>Why "+LETTERS[kl]+" is right:</b> "+fmt(q.why)+"</p>"})}catch(e){return out}}}catch(e){}})();</script>"""
+_wr = {}
+for f in (root / "wrongs").glob("*.json"):
+    try: _wr[f.stem] = json.loads(f.read_text(encoding="utf-8"))
+    except Exception: pass
+for it in items:
+    p = root / it["url"]
+    s = p.read_text(encoding="utf-8", errors="ignore")
+    s = re.sub(re.escape(WR_MARK) + r"<script>.*?</script>", "", s, flags=re.S)
+    m = re.search(r"const QUIZ\s*=\s*", s)
+    W = {}
+    if m and it["course"] in _wr:
+        try:
+            obj, _ = json.JSONDecoder().raw_decode(s[m.end():])
+            for q in obj.get("questions", []):
+                w = _wr[it["course"]].get(_H(q.get("q", "")))
+                if w: W[_H(q.get("q", ""))] = w
+        except Exception: pass
+    if W:
+        blk = WR_JS.replace("__W__", json.dumps(W, ensure_ascii=False).replace("<", "\\u003c"))
+        s = s.replace("</body>", blk + "</body>", 1)
+    p.write_text(s, encoding="utf-8")
 # mixed-drill question pools, one per course (older versions skipped, duplicate stems dropped)
 import shutil
 dd = root / "drill"
@@ -118,7 +157,9 @@ for it in items:
     for q in obj.get("questions", []):
         key = q.get("q", "")
         if key not in P["seen"]:
-            P["seen"][key] = len(P["questions"]); P["questions"].append(q)
+            qq = dict(q); _w = _wr.get(it["course"], {}).get(_H(key))
+            if _w: qq["wrongs"] = _w
+            P["seen"][key] = len(P["questions"]); P["questions"].append(qq)
         if it.get("qid"): P["idx"].setdefault(it["qid"], []).append(P["seen"][key])
 for c, P in pools.items():
     (dd / (c + ".json")).write_text(json.dumps(dict(tpl=P["tpl"], n_opts=P["n_opts"], questions=P["questions"], idx=P["idx"]), ensure_ascii=False), encoding="utf-8")

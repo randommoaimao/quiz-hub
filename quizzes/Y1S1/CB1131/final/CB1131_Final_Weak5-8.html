@@ -713,4 +713,13 @@ if(!seen[state.hubKey]){var d=new Date(),ds=d.getFullYear()+"-"+("0"+(d.getMonth
 localStorage.setItem("hub-q",JSON.stringify(m));localStorage.setItem("hub-seen",JSON.stringify(seen));localStorage.setItem("hub-days",JSON.stringify(days))}catch(e){}}
 try{var _p=paintTopics;paintTopics=function(){var r=_p.apply(this,arguments);rec();return r};
 var _a=recordAttempt;recordAttempt=function(){state.hubKey=Q.id+":"+Date.now();return _a.apply(this,arguments)}}catch(e){}
-})();</script></body></html>
+})();</script><!--hub-wrongs--><script>(function(){try{var W={"d1mhsb": {"Lactate, with a net gain of 2 ATP": "Aerobic glycolysis ends at pyruvate. Lactate only appears in anaerobic conditions.", "Pyruvate, with a net gain of 4 ATP": "4 ATP are made but 2 are consumed, so the net gain is 2.", "Ethanol, with a net gain of 2 ATP": "Ethanol only forms in fermentation, not in aerobic glycolysis.", "Lactate, with a net gain of 4 ATP": "Aerobic glycolysis ends at pyruvate, and the net gain is 2 ATP, not 4."}, "wsexvf": {"2": "One turn reduces 3 NAD+ and 1 FAD, which is 4 coenzymes, not 2.", "3": "That counts only the NAD+. One FAD is also reduced, giving 4.", "5": "One turn reduces 3 NAD+ and 1 FAD, which is 4 coenzymes, not 5.", "8": "Eight is the number of electrons transferred, not the number of coenzymes."}, "1fb39tv": {"Protons are pumped faster and more ATP is made": "Uncoupling agents dissipate the proton gradient, so less ATP is made.", "Electrons can no longer be passed to oxygen": "Uncouplers act on the proton gradient, not on the electron transfer itself.", "The citric acid cycle makes more GTP per turn": "Uncoupling does not change the GTP made by the cycle.", "Acetyl-CoA can no longer be formed from pyruvate": "Uncoupling acts on the membrane proton gradient, not on acetyl-CoA formation."}};
+function H(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
+QUIZ.questions.forEach(function(q){var w=W[H(q.q||"")];if(w)q.wrongs=w});
+var _b=bodyMcq;bodyMcq=function(n,q,rec){var out=_b(n,q,rec);try{
+if(!shown(n)||rec.d===null||!q.wrongs)return out;
+var orig=slotAt(n).map[rec.d];if(orig===q.ans)return out;
+var w=q.wrongs[q.opts[orig]];if(!w)return out;
+var kl=slotAt(n).map.indexOf(q.ans),old="<p>"+fmt(q.why)+"</p>";
+if(out.indexOf(old)<0)return out;
+return out.replace(old,function(){return "<p><b>Why "+LETTERS[rec.d]+" is wrong:</b> "+fmt(w)+"</p><p><b>Why "+LETTERS[kl]+" is right:</b> "+fmt(q.why)+"</p>"})}catch(e){return out}}}catch(e){}})();</script></body></html>
