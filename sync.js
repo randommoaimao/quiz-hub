@@ -1,0 +1,62 @@
+// Quiz Hub sync: copies this site's saved progress (localStorage) to Firestore and back.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+// Your Firebase web config
+const firebaseConfig = {
+  apiKey: "AIzaSyAHCDaXvmDrz2SIOHKEeq77UjBNo3w83L8",
+  authDomain: "quiz-hub-4c34f.firebaseapp.com",
+  projectId: "quiz-hub-4c34f",
+  appId: "1:82885874433:web:7e4dd3ab337c2b66bd0100"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const bar = document.createElement("div");
+bar.style.cssText = "position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:9999";
+document.body.appendChild(bar);
+
+function button(label, onClick) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.style.cssText = "padding:10px 14px;border-radius:8px;border:1px solid #888;background:#fff;color:#000";
+  b.onclick = () => onClick().catch(e => alert(label + " failed: " + e.message));
+  bar.appendChild(b);
+}
+
+const ref = () => doc(db, "users", auth.currentUser.uid, "data", "progress");
+
+// Only the quiz hub's own keys (same filter as its Export backup)
+const ownKeys = () => Object.keys(localStorage).filter(k => /^(quizskill-|hub-)/.test(k));
+
+async function upload() {
+  const items = {};
+  ownKeys().forEach(k => { items[k] = localStorage.getItem(k); });
+  const count = Object.keys(items).length;
+  if (!count) return alert("No saved progress on this device, so nothing was uploaded.");
+  if (!confirm(`Replace the cloud copy with this device's ${count} saved items?`)) return;
+  await setDoc(ref(), { json: JSON.stringify(items), updatedAt: serverTimestamp() });
+  alert("Uploaded.");
+}
+
+async function download() {
+  const snap = await getDoc(ref());
+  if (!snap.exists()) return alert("Nothing in the cloud yet. Upload from your other device first.");
+  const when = snap.data().updatedAt.toDate().toLocaleString();
+  if (!confirm(`Overwrite this device's progress with the copy from ${when}?`)) return;
+  Object.entries(JSON.parse(snap.data().json)).filter(([k]) => /^(quizskill-|hub-)/.test(k)).forEach(([k, v]) => localStorage.setItem(k, v));
+  location.reload();
+}
+
+onAuthStateChanged(auth, user => {
+  bar.replaceChildren();
+  if (user) {
+    button("Upload", upload);
+    button("Download", download);
+  } else {
+    button("Sign in to sync", () => signInWithPopup(auth, new GoogleAuthProvider()));
+  }
+});
