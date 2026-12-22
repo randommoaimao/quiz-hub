@@ -115,7 +115,26 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
 .tiles.years .tile:nth-child(3){background:linear-gradient(160deg,#173a3a 0%,#121629 70%)}
 .tiles.years .tile:nth-child(4){background:linear-gradient(160deg,#3a3016 0%,#121629 70%)}
 .note{color:var(--ink-soft);margin:10px 0 0}
-.tiles.fill{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.yhead h2{font-size:clamp(46px,9vw,80px);line-height:1;margin:14px 0 6px;font-weight:800}
+.yhead h2 span{background:linear-gradient(90deg,#B4A5FF,#E8456B 60%,#F2C66D);-webkit-background-clip:text;background-clip:text;color:transparent}
+.yhead p{margin:0;color:var(--ink-soft);font-size:18px}
+.courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.course{display:flex;flex-direction:column;gap:14px;min-height:300px;padding:24px;border-radius:22px;text-decoration:none;color:inherit;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(130% 120% at 100% 0%,color-mix(in srgb,var(--c) 38%,transparent),transparent 62%),var(--surface);transition:transform .15s,border-color .15s}
+.course:hover{border-color:var(--c);transform:translateY(-3px)}
+.course:active{transform:scale(.99)}
+.course:focus-visible{outline:2.5px solid var(--accent);outline-offset:2px}
+.ctop{display:flex;justify-content:space-between;align-items:center;font-family:var(--f-display);font-size:clamp(30px,4vw,40px)}
+.ctop span{color:var(--c)}
+.cnum{font-family:var(--f-display);font-weight:800;font-size:72px;line-height:1;color:var(--c)}
+.cnum small{font-size:18px;font-weight:600;color:var(--ink-soft);margin-left:8px}
+.ckinds{display:flex;flex-wrap:wrap;gap:8px}
+.ckinds i{font-style:normal;font-family:var(--f-mono);font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line-strong);background:var(--bg)}
+.cexam{color:#F2C66D;font-weight:700}
+.cbar{margin-top:auto;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.cbar i{display:block;width:0;height:100%;background:var(--c);transition:width .4s}
+.cprogtxt{font-family:var(--f-mono);font-size:12.5px;color:var(--ink-soft)}
+.soon{border:1.5px dashed var(--line-strong);border-radius:18px;padding:26px;text-align:center;color:var(--ink-faint)}
+@media (prefers-reduced-motion:reduce){.course,.cbar i{transition:none}}
 @media (max-width:520px){.grid,.tiles{grid-template-columns:1fr}.tiles.years{grid-template-columns:repeat(2,1fr)}}
 /* iPad 13-inch (also fits other large tablets) */
 @media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse){
@@ -255,6 +274,35 @@ function card(d){
 }
 const sortFn = (a,b)=> (a.week??99)-(b.week??99) || a.title.localeCompare(b.title,undefined,{numeric:true});
 
+const COURSE_COLOURS=["#B4A5FF","#F2C66D","#5FD39A","#E8456B","#7DB4FF","#FF9F6B"];
+function renderYear(view,y){
+  let n=0;
+  const total=count(d=>d.year===y);
+  view.innerHTML='<div class="yhead"><h2>Year <span>'+y+'</span></h2><p>'+(total?plural(total,"quiz")+' ready. Pick a course.':'No quizzes yet.')+'</p></div>'+[1,2].map(sm=>{
+    const list=DATA.filter(d=>d.year===y&&d.sem===sm), cs=[...new Set(list.map(d=>d.course))].sort();
+    return '<div class="sec">Sem '+sm+'</div>'+(cs.length?'<div class="courses">'+cs.map(c=>{
+      const rows=list.filter(d=>d.course===c), ex=nextExam(c);
+      const kinds=KIND_ORDER.map(k=>[k,rows.filter(d=>d.kind===k).length]).filter(x=>x[1]);
+      return '<a class="course" style="--c:'+COURSE_COLOURS[n++%COURSE_COLOURS.length]+'" data-c="'+esc(c)+'" href="#/y'+y+'/s'+sm+'/'+encodeURIComponent(c)+'">'
+        +'<div class="ctop"><b>'+esc(c)+'</b><span aria-hidden="true">\u2192</span></div>'
+        +'<div class="cnum">'+rows.length+'<small>'+(rows.length===1?"quiz":"quizzes")+'</small></div>'
+        +'<div class="ckinds">'+kinds.map(x=>'<i>'+esc(x[0])+' \u00b7 '+x[1]+'</i>').join("")+'</div>'
+        +(ex?'<div class="cexam">'+esc(ex.n)+' \u00b7 '+daysTxt(ex.k)+'</div>':'')
+        +'<div class="cbar"><i></i></div><div class="cprogtxt">&nbsp;</div></a>';
+    }).join("")+'</div>':'<div class="soon">Nothing here yet. New quizzes show up on their own.</div>');
+  }).join("");
+  view.querySelectorAll(".course").forEach(el=>{
+    const c=el.dataset.c;
+    loadPool(c).then(d=>{
+      const m=LS("hub-q",{});let got=0;
+      d.questions.forEach(x=>{const e=m[hashQ(x.q||"")];if(e&&e.c===c&&e.b>=1)got++});
+      const tot=d.questions.length;
+      el.querySelector(".cbar i").style.width=(tot?got/tot*100:0)+"%";
+      el.querySelector(".cprogtxt").textContent=got+" of "+tot+" questions got right";
+    }).catch(()=>{});
+  });
+}
+
 function setBack(href){
   $("backwrap").innerHTML = href ? '<a class="back" href="'+href+'">\u2190 Back</a>' : "";
 }
@@ -285,10 +333,7 @@ function render(){
   if(r.length<3){
     setBack("#/");
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y}]);
-    view.innerHTML = [1,2].map(sm=>{
-      const list=DATA.filter(d=>d.year===y&&d.sem===sm), cs=[...new Set(list.map(d=>d.course))].sort();
-      return '<h2>Sem '+sm+'</h2>'+(cs.length ? '<div class="tiles fill">'+cs.map(c=>tile("#/y"+y+"/s"+sm+"/"+encodeURIComponent(c),c,plural(list.filter(d=>d.course===c).length,"quiz")+(nextExam(c)?" \u00b7 "+nextExam(c).n+" "+daysTxt(nextExam(c).k):""))).join("")+'</div>' : '<p class="note">Nothing here yet.</p>');
-    }).join("");
+    renderYear(view,y);
     return;
   }
   const s = parseInt(r[1].replace(/\D/g,""),10) || 1;
