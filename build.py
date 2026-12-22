@@ -140,6 +140,25 @@ for it in items:
         blk = WR_JS.replace("__W__", json.dumps(W, ensure_ascii=False).replace("<", "\\u003c"))
         s = s.replace("</body>", blk + "</body>", 1)
     p.write_text(s, encoding="utf-8")
+# larger layout for quiz pages on iPad 13-inch (drill pages reuse these, so they get it too)
+PAD_MARK = "<!--hub-ipad-->"
+PAD_CSS = PAD_MARK + """<style>
+@media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse){
+  html{scroll-padding-top:80px}
+  .wrap,.topbar-in{zoom:1.22;max-width:760px}
+  .ans{min-height:52px;align-items:center}
+  .rung{width:9px}
+}
+@media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse) and (orientation:landscape){
+  .wrap,.topbar-in{zoom:1.28;max-width:800px}
+}
+</style>"""
+for it in items:
+    p = root / it["url"]
+    s = p.read_text(encoding="utf-8", errors="ignore")
+    s = re.sub(re.escape(PAD_MARK) + r"<style>.*?</style>", "", s, flags=re.S)
+    s = s.replace("</body>", PAD_CSS + "</body>", 1) if "</body>" in s else s + PAD_CSS
+    p.write_text(s, encoding="utf-8")
 # mixed-drill question pools, one per course (older versions skipped, duplicate stems dropped)
 import shutil
 dd = root / "drill"

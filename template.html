@@ -116,6 +116,17 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
 .tiles.years .tile:nth-child(4){background:linear-gradient(160deg,#3a3016 0%,#121629 70%)}
 .note{color:var(--ink-soft);margin:10px 0 0}
 @media (max-width:520px){.grid,.tiles{grid-template-columns:1fr}.tiles.years{grid-template-columns:repeat(2,1fr)}}
+/* iPad 13-inch (also fits other large tablets) */
+@media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse){
+  .wrap{zoom:1.15;max-width:1110px;padding-left:24px;padding-right:24px}
+  .tiles.years{min-height:0;grid-auto-rows:minmax(300px,auto)}
+  .back{font-size:19px;padding:17px 28px}
+}
+@media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse) and (orientation:landscape){
+  .tiles.years{grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(280px,auto)}
+  .tiles.years .tile{padding:24px}
+  .tiles.years .tile .big{font-size:52px}
+}
 </style>
 </head>
 <body>
