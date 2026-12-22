@@ -9,6 +9,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
+  if (new URL(r.url).pathname.startsWith("/__/")) return; // sign-in pages: never cache
   e.respondWith(
     fetch(r).then(res => {
       if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }

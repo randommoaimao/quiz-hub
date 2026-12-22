@@ -1,12 +1,16 @@
 // Quiz Hub sync: copies this site's saved progress (localStorage) to Firestore and back.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+// On the live address, sign-in runs through this site (see vercel.json) as a full-page redirect.
+// Popups fail in the iPad Home Screen app. Other addresses (previews) keep the popup.
+const ownDomain = location.hostname === "quiz-hub-orpin.vercel.app";
 
 // Your Firebase web config
 const firebaseConfig = {
   apiKey: "AIzaSyAHCDaXvmDrz2SIOHKEeq77UjBNo3w83L8",
-  authDomain: "quiz-hub-4c34f.firebaseapp.com",
+  authDomain: ownDomain ? location.hostname : "quiz-hub-4c34f.firebaseapp.com",
   projectId: "quiz-hub-4c34f",
   appId: "1:82885874433:web:7e4dd3ab337c2b66bd0100"
 };
@@ -14,6 +18,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
+if (ownDomain) getRedirectResult(auth).catch(e => alert("Sign in to sync failed: " + e.message));
 
 const bar = document.createElement("div");
 bar.style.cssText = "position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:9999";
@@ -57,6 +62,6 @@ onAuthStateChanged(auth, user => {
     button("Upload", upload);
     button("Download", download);
   } else {
-    button("Sign in to sync", () => signInWithPopup(auth, new GoogleAuthProvider()));
+    button("Sign in to sync", () => (ownDomain ? signInWithRedirect : signInWithPopup)(auth, new GoogleAuthProvider()));
   }
 });

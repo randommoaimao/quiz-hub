@@ -1,1 +1,9 @@
-{ "buildCommand": "python3 build.py", "outputDirectory": ".", "cleanUrls": false }
+{
+  "buildCommand": "python3 build.py",
+  "outputDirectory": ".",
+  "cleanUrls": false,
+  "rewrites": [
+    { "source": "/__/auth/:path*", "destination": "https://quiz-hub-4c34f.firebaseapp.com/__/auth/:path*" },
+    { "source": "/__/firebase/init.json", "destination": "https://quiz-hub-4c34f.firebaseapp.com/__/firebase/init.json" }
+  ]
+}
