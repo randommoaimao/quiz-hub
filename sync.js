@@ -21,13 +21,17 @@ const db = getFirestore(app);
 if (ownDomain) getRedirectResult(auth).catch(e => alert("Sign in to sync failed: " + e.message));
 
 const bar = document.createElement("div");
-bar.style.cssText = "position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:9999";
-document.body.appendChild(bar);
+bar.className = "btnrow";
+bar.style.marginTop = "12px";
+// Lives in the Settings panel on the library home. The page redraws that panel, so it re-attaches the bar.
+window.syncBar = bar;
+document.getElementById("syncslot")?.appendChild(bar);
 
 function button(label, onClick) {
   const b = document.createElement("button");
   b.textContent = label;
-  b.style.cssText = "padding:10px 14px;border-radius:8px;border:1px solid #888;background:#fff;color:#000";
+  b.type = "button";
+  b.className = "btn soft";
   b.onclick = () => onClick().catch(e => alert(label + " failed: " + e.message));
   bar.appendChild(b);
 }
