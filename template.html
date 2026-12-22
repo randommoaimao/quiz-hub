@@ -222,17 +222,12 @@ function todayRow(){
   h+='<div class="stat fun"><span class="lab">Daily goal</span><div class="ring"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="#222844" stroke-width="9"/><circle cx="42" cy="42" r="'+R+'" fill="none" stroke="#5FD39A" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(C*pct)+' '+C+'" transform="rotate(-90 42 42)"/></svg><div><div class="num" style="font-size:32px">'+st.today+'<small>/ '+g+'</small></div><div class="btnrow" style="margin-top:6px"><button type="button" class="btn soft sm" id="gminus" aria-label="Lower goal">\u2212 5</button><button type="button" class="btn soft sm" id="gplus" aria-label="Raise goal">+ 5</button></div></div></div></div></div>';
   return h;
 }
-function backupPanel(){return '<div class="sec">Settings</div><div class="panel"><h3>Move your progress</h3><p>Scores, bookmarks, exam dates and review schedule live on this device. Export them here and import them on another.</p><div class="exam"><button type="button" class="btn alt" id="bexp">Export</button><label class="btn soft" for="bimp">Import</label><input type="file" id="bimp" accept="application/json" style="position:absolute;left:-9999px"><span class="file" id="bmsg"></span></div><div id="syncslot"></div></div>'}
+function backupPanel(){return '<div class="sec">Settings</div><div class="panel"><h3>Move your progress</h3><p>Scores, bookmarks, exam dates and review schedule live on this device. Sign in with Google, then upload them here and download them on another device.</p><div id="syncslot"></div></div>'}
 function wireHome(){
   if(window.syncBar)$("syncslot").appendChild(window.syncBar);
   const gm=$("gminus"),gp=$("gplus");
   if(gm)gm.onclick=()=>{try{localStorage.setItem("hub-goal",JSON.stringify(Math.max(5,getGoal()-5)))}catch(e){}render()};
   if(gp)gp.onclick=()=>{try{localStorage.setItem("hub-goal",JSON.stringify(getGoal()+5))}catch(e){}render()};
-  const be=$("bexp");
-  if(be)be.onclick=()=>{const o={};try{Object.keys(localStorage).forEach(k=>{if(/^(quizskill-|hub-)/.test(k))o[k]=localStorage.getItem(k)})}catch(e){}
-    const u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download="quiz-library-backup-"+todayStr()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$("bmsg").textContent=Object.keys(o).length+" items exported."};
-  const bi=$("bimp");
-  if(bi)bi.onchange=()=>{const f=bi.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);let n=0;Object.keys(o).forEach(k=>{if(/^(quizskill-|hub-)/.test(k)&&typeof o[k]==="string"){localStorage.setItem(k,o[k]);n++}});$("bmsg").textContent=n+" items imported.";setTimeout(render,600)}catch(e){$("bmsg").textContent="That file could not be read."}})};
 }
 const poolCache={};
 function loadPool(c){return poolCache[c]||(poolCache[c]=fetch("/drill/"+encodeURIComponent(c)+".json").then(r=>r.json()))}
