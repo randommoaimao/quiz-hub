@@ -115,6 +115,7 @@ h2{font-family:var(--f-display);font-size:22px;margin:26px 0 10px;font-weight:60
 .tiles.years .tile:nth-child(3){background:linear-gradient(160deg,#173a3a 0%,#121629 70%)}
 .tiles.years .tile:nth-child(4){background:linear-gradient(160deg,#3a3016 0%,#121629 70%)}
 .note{color:var(--ink-soft);margin:10px 0 0}
+.tiles.fill{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 @media (max-width:520px){.grid,.tiles{grid-template-columns:1fr}.tiles.years{grid-template-columns:repeat(2,1fr)}}
 /* iPad 13-inch (also fits other large tablets) */
 @media (min-width:1000px) and (min-height:700px) and (any-pointer:coarse){
@@ -264,6 +265,8 @@ function crumbs(parts){
 function render(){
   const r = route();
   const view = $("view");
+  // The banner is left off the year page so the courses start near the top.
+  document.querySelector(".hero").style.display = r.length===1||r.length===2 ? "none" : "";
   if(q){
     const rows = DATA.filter(d=>(d.title+" "+d.course+" "+d.kind).toLowerCase().includes(q)).sort((a,b)=>a.course.localeCompare(b.course)||sortFn(a,b));
     setBack("#/"+r.join("/"));
@@ -279,25 +282,21 @@ function render(){
     return;
   }
   const y = parseInt(r[0].replace(/\D/g,""),10) || 1;
-  if(r.length===1){
+  if(r.length<3){
     setBack("#/");
     crumbs([{t:"Home",href:"#/"},{t:"Year "+y}]);
-    view.innerHTML = '<div class="tiles">'+[1,2].map(s=>{ const n=count(d=>d.year===y&&d.sem===s); return tile("#/y"+y+"/s"+s,"Sem "+s,n?plural(n,"quiz"):"Nothing here yet",!n); }).join("")+'</div>';
+    view.innerHTML = [1,2].map(sm=>{
+      const list=DATA.filter(d=>d.year===y&&d.sem===sm), cs=[...new Set(list.map(d=>d.course))].sort();
+      return '<h2>Sem '+sm+'</h2>'+(cs.length ? '<div class="tiles fill">'+cs.map(c=>tile("#/y"+y+"/s"+sm+"/"+encodeURIComponent(c),c,plural(list.filter(d=>d.course===c).length,"quiz")+(nextExam(c)?" \u00b7 "+nextExam(c).n+" "+daysTxt(nextExam(c).k):""))).join("")+'</div>' : '<p class="note">Nothing here yet.</p>');
+    }).join("");
     return;
   }
   const s = parseInt(r[1].replace(/\D/g,""),10) || 1;
   const inSem = DATA.filter(d=>d.year===y&&d.sem===s);
-  if(r.length===2){
-    setBack("#/y"+y);
-    crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s}]);
-    const cs = [...new Set(inSem.map(d=>d.course))].sort();
-    view.innerHTML = cs.length ? '<div class="tiles">'+cs.map(c=>tile("#/y"+y+"/s"+s+"/"+encodeURIComponent(c),c,plural(inSem.filter(d=>d.course===c).length,"quiz")+(nextExam(c)?" \u00b7 "+nextExam(c).n+" "+daysTxt(nextExam(c).k):""))).join("")+'</div>' : '<p class="note">No quizzes here yet. New ones show up automatically.</p>';
-    return;
-  }
   const course = decodeURIComponent(r[2]);
   const rows = inSem.filter(d=>d.course===course);
-  setBack("#/y"+y+"/s"+s);
-  crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s,href:"#/y"+y+"/s"+s},{t:course}]);
+  setBack("#/y"+y);
+  crumbs([{t:"Home",href:"#/"},{t:"Year "+y,href:"#/y"+y},{t:"Sem "+s,href:"#/y"+y},{t:course}]);
   const kinds = ["All",...KIND_ORDER.filter(k=>rows.some(d=>d.kind===k))];
   if(!kinds.includes(kind)) kind="All";
   const shown = rows.filter(d=>kind==="All"||d.kind===kind).sort(sortFn);
