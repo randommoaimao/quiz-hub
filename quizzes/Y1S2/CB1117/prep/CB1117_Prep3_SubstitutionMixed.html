@@ -245,7 +245,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5}
 </div>
 
 <script>
-const QUIZ = {"id": "cb1117prep3", "label": "Prep 3", "title": "CB1117 Prep 3: Substitution and Mixed Integration", "eyebrow": "CB1117 · MH1810 refresh · Prep 3", "heading": "Substitution and Mixed Integration", "sub": "Choosing the substitution, and a few that need substitution and then by parts.", "sources": ["MH1810 Tutorial 11 (techniques of integration), question styles"], "questions": [{"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀¹ x e^(x²) dx`. Give your answer to 3 decimal places.", "answer": 0.859141, "tol": 0.002, "steps": ["`u = x²`, `du = 2x dx`, so `x dx = du/2`", "`∫ x e^(x²) dx = ½ e^u`", "Limits `u = 0` to `1`: `½(e − 1) ≈ 0.859`"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀¹ 4x³/(x⁴+1)² dx`. Give your answer to 3 decimal places.", "answer": 0.5, "tol": 0.002, "steps": ["`u = x⁴+1`, `du = 4x³ dx`", "`∫ du/u² = −1/u`", "Limits `u = 1` to `2`: `−1/2 + 1 = 0.500`"]}, {"type": "math", "topic": "Trig substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀^(π/2) sin x cos² x dx`. Give your answer to 3 decimal places.", "answer": 0.333333, "tol": 0.002, "steps": ["`u = cos x`, `du = −sin x dx`", "`∫ sin x cos² x dx = −∫ u² du = −u³/3`", "Limits `u = 1` to `0`: `−0 + 1/3 = 0.333`"]}, {"type": "math", "topic": "Inverse trig substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀¹ tan⁻¹ x / (1+x²) dx`. Give your answer to 3 decimal places.", "answer": 0.308425, "tol": 0.002, "steps": ["`u = tan⁻¹ x`, `du = dx/(1+x²)`", "`∫ u du = u²/2`", "Limits `u = 0` to `π/4`: `(π/4)²/2 = π²/32 ≈ 0.308`"]}, {"type": "math", "topic": "Substitution with a root", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₁⁴ 1/(√x (1+√x)²) dx`. Give your answer to 3 decimal places.", "answer": 0.333333, "tol": 0.002, "steps": ["`u = 1 + √x`, `du = dx/(2√x)`, so `dx/√x = 2 du`", "`∫ 2/u² du = −2/u`", "Limits `u = 2` to `3`: `−2/3 + 1 = 1/3 ≈ 0.333`"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀¹ x/(1+x⁴) dx`. Give your answer to 3 decimal places.", "answer": 0.392699, "tol": 0.002, "steps": ["`u = x²`, `du = 2x dx`", "`∫ x/(1+x⁴) dx = ½ ∫ du/(1+u²) = ½ tan⁻¹ u`", "Limits `u = 0` to `1`: `½ · π/4 = π/8 ≈ 0.393`"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀^(ln 2) eˣ/(eˣ+1) dx`. Give your answer to 3 decimal places.", "answer": 0.405465, "tol": 0.002, "steps": ["`u = eˣ + 1`, `du = eˣ dx`", "`∫ du/u = ln u`", "Limits `u = 2` to `3`: `ln 3 − ln 2 = ln(3/2) ≈ 0.405`"]}, {"type": "math", "topic": "Substitution then parts", "src": "MH1810 Tutorial 11 style", "q": "Evaluate `∫₀^(π²/4) sin(√x) dx`. Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["`u = √x`, so `x = u²` and `dx = 2u du`; limits `u = 0` to `π/2`", "`∫ = 2 ∫ u sin u du = 2(−u cos u + sin u)` (by parts)", "Limits: `2[(0 + 1) − 0] = 2.000`"], "hint": "Substitute `u = √x` first; you will then need by parts."}]};
+const QUIZ = {"id": "cb1117prep3", "label": "Prep 3", "title": "CB1117 Prep 3: Substitution and Mixed Integration", "eyebrow": "CB1117 · MH1810 refresh · Prep 3", "heading": "Substitution and Mixed Integration", "sub": "Choosing the substitution, and a few that need substitution and then by parts.", "sources": ["MH1810 Tutorial 11 (techniques of integration), question styles"], "questions": [{"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^1 x\\,e^{x^2}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.859141, "tol": 0.002, "steps": ["$u = x^2$, $du = 2x\\,dx$, so $x\\,dx = \\dfrac{du}{2}$", "$\\displaystyle\\int x e^{x^2}\\,dx = \\tfrac12 e^u$", "Limits $u = 0$ to $1$: $\\tfrac12(e - 1) \\approx 0.859$"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^1 \\frac{4x^3}{(x^4+1)^2}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.5, "tol": 0.002, "steps": ["$u = x^4 + 1$, $du = 4x^3\\,dx$", "$\\displaystyle\\int \\frac{du}{u^2} = -\\frac{1}{u}$", "Limits $u = 1$ to $2$: $-\\dfrac12 + 1 = 0.500$"]}, {"type": "math", "topic": "Trig substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^{\\pi/2} \\sin x\\cos^2 x\\,dx$$Give your answer to 3 decimal places.", "answer": 0.333333, "tol": 0.002, "steps": ["$u = \\cos x$, $du = -\\sin x\\,dx$", "$\\displaystyle\\int \\sin x\\cos^2 x\\,dx = -\\int u^2\\,du = -\\frac{u^3}{3}$", "Limits $u = 1$ to $0$: $-0 + \\dfrac13 = 0.333$"]}, {"type": "math", "topic": "Inverse trig substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^1 \\frac{\\tan^{-1} x}{1+x^2}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.308425, "tol": 0.002, "steps": ["$u = \\tan^{-1}x$, $du = \\dfrac{dx}{1+x^2}$", "$\\displaystyle\\int u\\,du = \\frac{u^2}{2}$", "Limits $u = 0$ to $\\dfrac{\\pi}{4}$: $\\dfrac{(\\pi/4)^2}{2} = \\dfrac{\\pi^2}{32} \\approx 0.308$"]}, {"type": "math", "topic": "Substitution with a root", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_1^4 \\frac{1}{\\sqrt{x}\\,(1+\\sqrt{x})^2}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.333333, "tol": 0.002, "steps": ["$u = 1 + \\sqrt{x}$, $du = \\dfrac{dx}{2\\sqrt{x}}$, so $\\dfrac{dx}{\\sqrt{x}} = 2\\,du$", "$\\displaystyle\\int \\frac{2}{u^2}\\,du = -\\frac{2}{u}$", "Limits $u = 2$ to $3$: $-\\dfrac23 + 1 = \\dfrac13 \\approx 0.333$"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^1 \\frac{x}{1+x^4}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.392699, "tol": 0.002, "steps": ["$u = x^2$, $du = 2x\\,dx$", "$\\displaystyle\\int \\frac{x}{1+x^4}\\,dx = \\tfrac12\\int \\frac{du}{1+u^2} = \\tfrac12\\tan^{-1}u$", "Limits $u = 0$ to $1$: $\\tfrac12\\cdot\\dfrac{\\pi}{4} = \\dfrac{\\pi}{8} \\approx 0.393$"]}, {"type": "math", "topic": "Substitution", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^{\\ln 2} \\frac{e^x}{e^x+1}\\,dx$$Give your answer to 3 decimal places.", "answer": 0.405465, "tol": 0.002, "steps": ["$u = e^x + 1$, $du = e^x\\,dx$", "$\\displaystyle\\int \\frac{du}{u} = \\ln u$", "Limits $u = 2$ to $3$: $\\ln 3 - \\ln 2 = \\ln\\dfrac32 \\approx 0.405$"]}, {"type": "math", "topic": "Substitution then parts", "src": "MH1810 Tutorial 11 style", "q": "Evaluate $$\\int_0^{\\pi^2/4} \\sin\\!\\left(\\sqrt{x}\\right)dx$$Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["$u = \\sqrt{x}$, so $x = u^2$ and $dx = 2u\\,du$; limits $u = 0$ to $\\dfrac{\\pi}{2}$", "$\\displaystyle\\int = 2\\int u\\sin u\\,du = 2(-u\\cos u + \\sin u)$ (by parts)", "Limits: $2[(0 + 1) - 0] = 2.000$"], "hint": "Substitute $u = \\sqrt{x}$ first; you will then need by parts."}]};
 const LS_KEY = "quizskill-" + QUIZ.id + "-best";
 const LS_FLAGS = "quizskill-" + QUIZ.id + "-flags";
 const LETTERS = ["A","B","C","D","E"];
@@ -783,6 +783,37 @@ $("btn-copy").addEventListener("click", async () => {
   try {
     var _pc = paintCard; paintCard = function(n){ var r = _pc.apply(this, arguments); attach(n); return r; };
     var _ra = renderAll; renderAll = function(){ pads.clear(); return _ra.apply(this, arguments); };
+  } catch (e) {}
+})();
+</script>
+
+<!--mathtex--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+.katex{font-size:1.18em}
+.qtext .katex-display{margin:14px 0;padding:16px 22px;background:#23262d;border:1px solid var(--line-strong);border-radius:30px;overflow-x:auto;overflow-y:hidden;text-align:center}
+.qtext .katex-display>.katex{white-space:nowrap}
+.why .katex,.hint .katex{font-size:1.1em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onerror="window.__katexFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onerror="window.__katexFail=1"></script>
+<script>
+(function(){
+  var OPT = {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false};
+  function rm(el){
+    if (!el) return;
+    if (window.renderMathInElement){ try { renderMathInElement(el, OPT); } catch (e) {} return; }
+    if (window.__katexFail){ /* offline: show the maths as plain code instead of raw $ signs */
+      el.querySelectorAll(".qtext,.why,.hint,.sub,.note,li,p").forEach(function(n){
+        if (n.querySelector("*:not(code):not(b):not(i):not(em):not(strong)")) return;
+        n.innerHTML = n.innerHTML.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, function(_, a, b){ return "<code>" + (a || b) + "</code>"; });
+      });
+    }
+  }
+  function all(){ document.querySelectorAll("#qlist .qcard").forEach(rm); }
+  window.addEventListener("load", all);
+  try {
+    var _pc2 = paintCard;
+    paintCard = function(n){ var r = _pc2.apply(this, arguments); var l = document.getElementById("qlist"); rm(l && l.children[n]); return r; };
   } catch (e) {}
 })();
 </script>

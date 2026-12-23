@@ -245,7 +245,7 @@ textarea.field{min-height:110px;resize:vertical;line-height:1.5}
 </div>
 
 <script>
-const QUIZ = {"id": "cb1117prep5", "label": "Prep 5", "title": "CB1117 Prep 5: Complex Numbers", "eyebrow": "CB1117 · MH1810 refresh · Prep 5", "heading": "Complex Numbers", "sub": "Arithmetic, polar form, De Moivre, roots and loci. These come back in CB1117 characteristic equations.", "sources": ["MH1810 Tutorial 1 (complex numbers), question styles"], "questions": [{"type": "math", "topic": "Powers of i", "src": "MH1810 Tutorial 1 style", "q": "Find the modulus of `i¹⁰² + i⁵⁷`. Give your answer to 3 decimal places.", "answer": 1.414214, "tol": 0.002, "steps": ["`i` repeats every 4 powers. `102 = 4·25 + 2`, so `i¹⁰² = i² = −1`", "`57 = 4·14 + 1`, so `i⁵⁷ = i`", "Sum `= −1 + i`, modulus `√(1+1) = √2 ≈ 1.414`"]}, {"type": "math", "topic": "Division", "src": "MH1810 Tutorial 1 style", "q": "Write `(3+4i)/(1−2i)` as `a + bi`. What is `b`? Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Multiply top and bottom by the conjugate `1+2i`", "Top: `(3+4i)(1+2i) = 3 + 6i + 4i + 8i² = −5 + 10i`. Bottom: `1 + 4 = 5`", "`−1 + 2i`, so `b = 2`"]}, {"type": "math", "topic": "Principal argument", "src": "MH1810 Tutorial 1 style", "q": "Find the principal argument (in radians) of `−√3 − i`. Give your answer to 3 decimal places.", "answer": -2.617994, "tol": 0.002, "steps": ["The number is in the third quadrant (both parts negative)", "Reference angle: `tan⁻¹(1/√3) = π/6`", "Principal argument lies in `(−π, π]`, so it is `−π + π/6 = −5π/6 ≈ −2.618`"], "unit": "rad", "hint": "Third quadrant, so the principal argument is negative."}, {"type": "math", "topic": "Powers in polar form", "src": "MH1810 Tutorial 1 style", "q": "Find the imaginary part of `(1+i)¹⁰`. Give your answer to 3 decimal places.", "answer": 32.0, "tol": 0.002, "steps": ["`1 + i = √2 e^(iπ/4)`", "`(1+i)¹⁰ = (√2)¹⁰ e^(i10π/4) = 32 e^(i5π/2) = 32 e^(iπ/2)`", "`= 32i`, so the imaginary part is `32`"]}, {"type": "math", "topic": "Roots", "src": "MH1810 Tutorial 1 style", "q": "One fourth root of `−16` is `2e^(iπ/4)`. What is its real part? Give your answer to 3 decimal places.", "answer": 1.414214, "tol": 0.002, "steps": ["Check: `(2e^(iπ/4))⁴ = 16 e^(iπ) = −16`", "`2e^(iπ/4) = 2(cos π/4 + i sin π/4) = √2 + √2 i`", "Real part `= √2 ≈ 1.414`"]}, {"type": "math", "topic": "Conjugate roots", "src": "MH1810 Tutorial 1 style", "q": "`1+i` is a root of `x³ − 4x² + 6x − 4 = 0`. Find the real root. Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Real coefficients, so `1−i` is also a root", "`(x − (1+i))(x − (1−i)) = x² − 2x + 2`", "Divide: `x³ − 4x² + 6x − 4 = (x² − 2x + 2)(x − 2)`, so the real root is `2`"]}, {"type": "math", "topic": "Loci", "src": "MH1810 Tutorial 1 style", "q": "The locus `|z − 3| = 2|z|` is a circle. What is its radius? Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Let `z = x + iy`. Square both sides: `(x−3)² + y² = 4(x² + y²)`", "`3x² + 6x + 3y² = 9`, so `x² + 2x + y² = 3`", "`(x+1)² + y² = 4`: centre `(−1, 0)`, radius `2`"]}, {"type": "math", "topic": "De Moivre", "src": "MH1810 Tutorial 1 style", "q": "Find the value of `(√3 + i)⁶ + (√3 − i)⁶`. Give your answer to 3 decimal places.", "answer": -128.0, "tol": 0.002, "steps": ["`√3 + i = 2e^(iπ/6)`, so `(√3 + i)⁶ = 64 e^(iπ) = −64`", "`√3 − i` is the conjugate, so its sixth power is also `−64`", "Sum `= −128`"]}]};
+const QUIZ = {"id": "cb1117prep5", "label": "Prep 5", "title": "CB1117 Prep 5: Complex Numbers", "eyebrow": "CB1117 · MH1810 refresh · Prep 5", "heading": "Complex Numbers", "sub": "Arithmetic, polar form, De Moivre, roots and loci. These come back in CB1117 characteristic equations.", "sources": ["MH1810 Tutorial 1 (complex numbers), question styles"], "questions": [{"type": "math", "topic": "Powers of i", "src": "MH1810 Tutorial 1 style", "q": "Find the modulus of $i^{102} + i^{57}$. Give your answer to 3 decimal places.", "answer": 1.414214, "tol": 0.002, "steps": ["$i$ repeats every 4 powers. $102 = 4\\cdot 25 + 2$, so $i^{102} = i^2 = -1$", "$57 = 4\\cdot 14 + 1$, so $i^{57} = i$", "Sum $= -1 + i$, modulus $\\sqrt{1+1} = \\sqrt2 \\approx 1.414$"]}, {"type": "math", "topic": "Division", "src": "MH1810 Tutorial 1 style", "q": "Write $\\dfrac{3+4i}{1-2i}$ as $a + bi$. What is $b$? Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Multiply top and bottom by the conjugate $1+2i$", "Top: $(3+4i)(1+2i) = 3 + 6i + 4i + 8i^2 = -5 + 10i$. Bottom: $1 + 4 = 5$", "$-1 + 2i$, so $b = 2$"]}, {"type": "math", "topic": "Principal argument", "src": "MH1810 Tutorial 1 style", "q": "Find the principal argument (in radians) of $-\\sqrt3 - i$. Give your answer to 3 decimal places.", "answer": -2.617994, "tol": 0.002, "steps": ["The number is in the third quadrant (both parts negative)", "Reference angle: $\\tan^{-1}\\dfrac{1}{\\sqrt3} = \\dfrac{\\pi}{6}$", "Principal argument lies in $(-\\pi, \\pi]$, so it is $-\\pi + \\dfrac{\\pi}{6} = -\\dfrac{5\\pi}{6} \\approx -2.618$"], "unit": "rad", "hint": "Third quadrant, so the principal argument is negative."}, {"type": "math", "topic": "Powers in polar form", "src": "MH1810 Tutorial 1 style", "q": "Find the imaginary part of $(1+i)^{10}$. Give your answer to 3 decimal places.", "answer": 32.0, "tol": 0.002, "steps": ["$1 + i = \\sqrt2\\,e^{i\\pi/4}$", "$(1+i)^{10} = (\\sqrt2)^{10}\\,e^{i\\,10\\pi/4} = 32\\,e^{i\\,5\\pi/2} = 32\\,e^{i\\pi/2}$", "$= 32i$, so the imaginary part is $32$"]}, {"type": "math", "topic": "Roots", "src": "MH1810 Tutorial 1 style", "q": "One fourth root of $-16$ is $2e^{i\\pi/4}$. What is its real part? Give your answer to 3 decimal places.", "answer": 1.414214, "tol": 0.002, "steps": ["Check: $\\left(2e^{i\\pi/4}\\right)^4 = 16\\,e^{i\\pi} = -16$", "$2e^{i\\pi/4} = 2\\left(\\cos\\dfrac{\\pi}{4} + i\\sin\\dfrac{\\pi}{4}\\right) = \\sqrt2 + \\sqrt2\\,i$", "Real part $= \\sqrt2 \\approx 1.414$"]}, {"type": "math", "topic": "Conjugate roots", "src": "MH1810 Tutorial 1 style", "q": "$1+i$ is a root of $x^3 - 4x^2 + 6x - 4 = 0$. Find the real root. Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Real coefficients, so $1-i$ is also a root", "$(x - (1+i))(x - (1-i)) = x^2 - 2x + 2$", "Divide: $x^3 - 4x^2 + 6x - 4 = (x^2 - 2x + 2)(x - 2)$, so the real root is $2$"]}, {"type": "math", "topic": "Loci", "src": "MH1810 Tutorial 1 style", "q": "The locus $|z - 3| = 2|z|$ is a circle. What is its radius? Give your answer to 3 decimal places.", "answer": 2.0, "tol": 0.002, "steps": ["Let $z = x + iy$. Square both sides: $(x-3)^2 + y^2 = 4(x^2 + y^2)$", "$3x^2 + 6x + 3y^2 = 9$, so $x^2 + 2x + y^2 = 3$", "$(x+1)^2 + y^2 = 4$: centre $(-1, 0)$, radius $2$"]}, {"type": "math", "topic": "De Moivre", "src": "MH1810 Tutorial 1 style", "q": "Find the value of $(\\sqrt3 + i)^6 + (\\sqrt3 - i)^6$. Give your answer to 3 decimal places.", "answer": -128.0, "tol": 0.002, "steps": ["$\\sqrt3 + i = 2e^{i\\pi/6}$, so $(\\sqrt3 + i)^6 = 64\\,e^{i\\pi} = -64$", "$\\sqrt3 - i$ is the conjugate, so its sixth power is also $-64$", "Sum $= -128$"]}]};
 const LS_KEY = "quizskill-" + QUIZ.id + "-best";
 const LS_FLAGS = "quizskill-" + QUIZ.id + "-flags";
 const LETTERS = ["A","B","C","D","E"];
@@ -783,6 +783,37 @@ $("btn-copy").addEventListener("click", async () => {
   try {
     var _pc = paintCard; paintCard = function(n){ var r = _pc.apply(this, arguments); attach(n); return r; };
     var _ra = renderAll; renderAll = function(){ pads.clear(); return _ra.apply(this, arguments); };
+  } catch (e) {}
+})();
+</script>
+
+<!--mathtex--><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+.katex{font-size:1.18em}
+.qtext .katex-display{margin:14px 0;padding:16px 22px;background:#23262d;border:1px solid var(--line-strong);border-radius:30px;overflow-x:auto;overflow-y:hidden;text-align:center}
+.qtext .katex-display>.katex{white-space:nowrap}
+.why .katex,.hint .katex{font-size:1.1em}
+</style>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" onerror="window.__katexFail=1"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onerror="window.__katexFail=1"></script>
+<script>
+(function(){
+  var OPT = {delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}], throwOnError:false};
+  function rm(el){
+    if (!el) return;
+    if (window.renderMathInElement){ try { renderMathInElement(el, OPT); } catch (e) {} return; }
+    if (window.__katexFail){ /* offline: show the maths as plain code instead of raw $ signs */
+      el.querySelectorAll(".qtext,.why,.hint,.sub,.note,li,p").forEach(function(n){
+        if (n.querySelector("*:not(code):not(b):not(i):not(em):not(strong)")) return;
+        n.innerHTML = n.innerHTML.replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, function(_, a, b){ return "<code>" + (a || b) + "</code>"; });
+      });
+    }
+  }
+  function all(){ document.querySelectorAll("#qlist .qcard").forEach(rm); }
+  window.addEventListener("load", all);
+  try {
+    var _pc2 = paintCard;
+    paintCard = function(n){ var r = _pc2.apply(this, arguments); var l = document.getElementById("qlist"); rm(l && l.children[n]); return r; };
   } catch (e) {}
 })();
 </script>
