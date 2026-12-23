@@ -685,8 +685,8 @@ $("btn-copy").addEventListener("click", async () => {
 .pad-tools .pad-b{width:auto!important;display:inline-flex;flex:1 1 0;min-width:0;justify-content:center;padding:6px 10px;min-height:38px}
 .pad-b[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
 .pad-wrap{position:relative;margin:0 12px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line-strong)}
-.pad-cv{display:block;box-sizing:border-box;width:100%;height:300px;margin:0;padding:0;border:0;background:#0E1226;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:none}
-.pad-dot{position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:2;box-sizing:border-box}
+.pad-cv{display:block;box-sizing:border-box;width:100%;height:300px;margin:0;padding:0;border:0;background:#0E1226;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.pad-dot{display:none!important;position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:2;box-sizing:border-box}
 .pad-dot.pen{width:9px;height:9px;background:#F2C66D;box-shadow:0 0 0 3px rgba(242,198,109,.3)}
 .pad-dot.erase{width:24px;height:24px;border:2px solid #E8456B;background:rgba(232,69,107,.14)}
 .pad .pad-note{margin:8px 14px 12px;font-size:13px;color:var(--ink-faint)}
@@ -708,7 +708,7 @@ $("btn-copy").addEventListener("click", async () => {
       '<button type="button" class="btn ghost pad-b" data-act="undo">Undo</button>' +
       '<button type="button" class="btn ghost pad-b" data-act="clear">Clear</button></div>' +
       '<div class="pad-wrap"><canvas class="pad-cv"></canvas><div class="pad-dot pen"></div></div>' +
-      '<p class="pad-note">Rough working only. Works with a finger, stylus or mouse. The dot shows where the pen is; the red ring is the eraser. It clears when you redo the quiz.</p>';
+      '<p class="pad-note">Rough working only. Works with a finger, stylus or mouse.  It clears when you redo the quiz.</p>';
     var cv = d.querySelector("canvas"), dot = d.querySelector(".pad-dot"), ctx = cv.getContext("2d");
     var strokes = [], history = [], tool = "pen", cur = null, down = false, pid = null;
 
