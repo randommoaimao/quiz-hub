@@ -684,21 +684,11 @@ $("btn-copy").addEventListener("click", async () => {
 .pad-tools{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 10px}
 .pad-tools .pad-b{width:auto!important;display:inline-flex;flex:1 1 0;min-width:0;justify-content:center;padding:6px 10px;min-height:38px}
 .pad-b[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-.pad-wrap{position:relative;margin:0 12px;overflow:hidden;border-radius:10px;box-shadow:0 0 0 1px var(--line-strong)}
-.pad-cv{display:block;box-sizing:border-box;width:100%;height:300px;margin:0;padding:0;border:0;background:#0E1226;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
-.pad-dot{display:none!important;position:absolute;left:0;top:0;pointer-events:none;border-radius:50%;transform:translate(-50%,-50%);display:none;z-index:2;box-sizing:border-box}
-.pad-dot.pen{width:9px;height:9px;background:#F2C66D;box-shadow:0 0 0 3px rgba(242,198,109,.3)}
-.pad-dot.erase{width:24px;height:24px;border:2px solid #E8456B;background:rgba(232,69,107,.14)}
+.pad-cv{display:block;box-sizing:border-box;width:calc(100% - 24px);height:300px;margin:0 12px;padding:0;border:0;border-radius:10px;background:#0E1226;box-shadow:0 0 0 1px var(--line-strong);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .pad .pad-note{margin:8px 14px 12px;font-size:13px;color:var(--ink-faint)}
 </style><script>
 (function(){
-  var INK = "#E6E8F2", R = 12, pads = new Map();
-  function dseg(px, py, ax, ay, bx, by){
-    var dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy, t = l2 ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0;
-    t = Math.max(0, Math.min(1, t));
-    var cx = ax + t * dx - px, cy = ay + t * dy - py;
-    return Math.sqrt(cx * cx + cy * cy);
-  }
+  var INK = "#E6E8F2", pads = new Map();
   function mk(){
     var d = document.createElement("details"); d.className = "pad";
     d.innerHTML = '<summary>✏️ Working pad</summary>' +
@@ -707,10 +697,10 @@ $("btn-copy").addEventListener("click", async () => {
       '<button type="button" class="btn ghost pad-b" data-tool="erase" aria-pressed="false">Eraser</button>' +
       '<button type="button" class="btn ghost pad-b" data-act="undo">Undo</button>' +
       '<button type="button" class="btn ghost pad-b" data-act="clear">Clear</button></div>' +
-      '<div class="pad-wrap"><canvas class="pad-cv"></canvas><div class="pad-dot pen"></div></div>' +
-      '<p class="pad-note">Rough working only. Works with a finger, stylus or mouse.  It clears when you redo the quiz.</p>';
-    var cv = d.querySelector("canvas"), dot = d.querySelector(".pad-dot"), ctx = cv.getContext("2d");
-    var strokes = [], history = [], tool = "pen", cur = null, down = false, pid = null;
+      '<canvas class="pad-cv"></canvas>' +
+      '<p class="pad-note">Rough working only. Works with a finger, stylus or mouse. It clears when you redo the quiz.</p>';
+    var cv = d.querySelector("canvas"), ctx = cv.getContext("2d");
+    var strokes = [], tool = "pen", cur = null, down = false, pid = null;
 
     function setPen(){ ctx.strokeStyle = INK; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.lineJoin = "round"; }
     function fullDraw(){
@@ -730,87 +720,55 @@ $("btn-copy").addEventListener("click", async () => {
     }
     function size(){
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
-      var r = window.devicePixelRatio || 1, bw = Math.round(w * r), bh = Math.round(h * r);
+      var r = window.devicePixelRatio || 1;
+      var bw = Math.round(w * r), bh = Math.round(h * r);
       if (cv.width !== bw || cv.height !== bh){ cv.width = bw; cv.height = bh; }
       ctx.setTransform(bw / w, 0, 0, bh / h, 0, 0);
       fullDraw();
     }
-    function xy(e){
-      if (e.target === cv && typeof e.offsetX === "number") return [e.offsetX, e.offsetY];
-      var b = cv.getBoundingClientRect(); return [(e.clientX - b.left) * cv.clientWidth / b.width, (e.clientY - b.top) * cv.clientHeight / b.height];
+    /* position of the pointer inside the canvas, as 0..1 of its real rendered size */
+    function pt(e){
+      var b = cv.getBoundingClientRect();
+      return [(e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height];
     }
-    function pt(e){ var q = xy(e); return [q[0] / cv.clientWidth, q[1] / cv.clientHeight]; }
     function seg(a, b){
       var w = cv.clientWidth, h = cv.clientHeight;
       setPen(); ctx.beginPath(); ctx.moveTo(a[0] * w, a[1] * h); ctx.lineTo(b[0] * w + 0.01, b[1] * h); ctx.stroke();
     }
-    /* eraser: cut every stroke wherever the eraser circle touches its real line */
-    function eraseAt(e){
-      var q = xy(e), ex = q[0], ey = q[1], b = {width: cv.clientWidth, height: cv.clientHeight}, changed = false, out = [];
-      strokes.forEach(function(s){
-        var pts = s.map(function(p){ return [p[0] * b.width, p[1] * b.height]; }), hit = false, i;
-        if (pts.length === 1) hit = Math.hypot(pts[0][0] - ex, pts[0][1] - ey) < R;
-        for (i = 0; i < pts.length - 1 && !hit; i++) hit = dseg(ex, ey, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]) < R;
-        if (!hit){ out.push(s); return; }
-        changed = true;
-        var run = [];
-        function flush(){ if (run.length) out.push(run.map(function(q){ return [q[0] / b.width, q[1] / b.height]; })); run = []; }
-        function consider(q){ if (Math.hypot(q[0] - ex, q[1] - ey) < R) flush(); else run.push(q); }
-        for (i = 0; i < pts.length; i++){
-          consider(pts[i]);
-          if (i < pts.length - 1){
-            var a = pts[i], c = pts[i + 1], n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 3));
-            for (var k = 1; k < n; k++) consider([a[0] + (c[0] - a[0]) * k / n, a[1] + (c[1] - a[1]) * k / n]);
-          }
-        }
-        flush();
+    function erase(e){
+      var b = cv.getBoundingClientRect(), ex = e.clientX - b.left, ey = e.clientY - b.top, n = strokes.length;
+      strokes = strokes.filter(function(s){
+        return !s.some(function(p){ var dx = p[0] * b.width - ex, dy = p[1] * b.height - ey; return dx * dx + dy * dy < 256; });
       });
-      if (changed){ strokes = out; fullDraw(); }
+      if (strokes.length !== n) fullDraw();
     }
-    function track(e){
-      var q = xy(e);
-      dot.className = "pad-dot " + (tool === "erase" ? "erase" : "pen");
-      dot.style.left = q[0] + "px"; dot.style.top = q[1] + "px";
-      dot.style.display = "block";
-    }
-    function hideDot(){ dot.style.display = "none"; }
-    function snap(){ history.push(JSON.stringify(strokes)); if (history.length > 60) history.shift(); }
-
     cv.addEventListener("pointerdown", function(e){
       if (down) return;
-      e.preventDefault(); down = true; pid = e.pointerId; track(e);
+      e.preventDefault(); down = true; pid = e.pointerId;
       try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-      snap();
-      if (tool === "erase") eraseAt(e);
+      if (tool === "erase") erase(e);
       else { cur = [pt(e)]; strokes.push(cur); seg(cur[0], cur[0]); }
     });
     cv.addEventListener("pointermove", function(e){
-      track(e);
       if (!down || e.pointerId !== pid) return;
       e.preventDefault();
-      if (tool === "erase"){ eraseAt(e); return; }
+      if (tool === "erase"){ erase(e); return; }
       if (!cur) return;
-      var p = pt(e), last = cur[cur.length - 1]; cur.push(p); seg(last, p);
+      var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (!evs || !evs.length) evs = [e];
+      evs.forEach(function(ev){ var p = pt(ev), last = cur[cur.length - 1]; cur.push(p); seg(last, p); });
     });
-    function up(e){
-      if (e && e.pointerId !== pid) return;
-      down = false; cur = null; pid = null;
-      if (e && e.pointerType === "touch") hideDot();
-    }
+    function up(e){ if (e && e.pointerId !== pid) return; down = false; cur = null; pid = null; }
     cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
     cv.addEventListener("lostpointercapture", up);
-    cv.addEventListener("pointerleave", function(e){ if (!down) hideDot(); });
-    ["touchstart","touchmove"].forEach(function(n){ cv.addEventListener(n, function(e){ e.preventDefault(); }, {passive:false}); });
     cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     d.addEventListener("click", function(e){
       var b = e.target.closest("button"); if (!b) return;
       if (b.dataset.tool){
         tool = b.dataset.tool;
         d.querySelectorAll("[data-tool]").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-        dot.className = "pad-dot " + (tool === "erase" ? "erase" : "pen");
-      } else if (b.dataset.act === "undo"){
-        if (history.length){ strokes = JSON.parse(history.pop()); fullDraw(); }
-      } else if (b.dataset.act === "clear"){ snap(); strokes = []; fullDraw(); }
+      } else if (b.dataset.act === "undo"){ strokes.pop(); fullDraw(); }
+      else if (b.dataset.act === "clear"){ strokes = []; fullDraw(); }
     });
     d.addEventListener("toggle", size);
     window.addEventListener("resize", size);
