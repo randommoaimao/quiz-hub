@@ -732,6 +732,8 @@ $("btn-copy").addEventListener("click", async () => {
       try { cv.setPointerCapture(pid); } catch (x) {}
       cur = { pts:[pt(e)], ink:ink, erase:erasing, pen:e.pointerType === "pen" }; strokes.push(cur); tail(cur);
     });
+    /* iPad: cancel the touch events too, or Apple Pencil Scribble can swallow a quick second stroke (the lower line of "=") */
+    ["touchstart","touchmove"].forEach(function(t){ cv.addEventListener(t, function(e){ e.preventDefault(); }, { passive:false }); });
     cv.addEventListener("pointermove", function(e){
       if (e.pointerId !== pid || !cur) return;
       e.preventDefault();
