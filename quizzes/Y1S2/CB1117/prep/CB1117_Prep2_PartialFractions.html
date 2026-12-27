@@ -689,48 +689,82 @@ $("btn-copy").addEventListener("click", async () => {
 .pad-ink[aria-pressed="true"]{background:transparent;border:2.5px solid var(--ink)}
 .pad-gap{flex-basis:100%;height:0}
 .pad-cv{display:block;width:calc(100% - 20px);height:320px;margin:0 10px 10px;border-radius:10px;background:#FBFAF5 radial-gradient(circle,#B9BDCC 1px,transparent 1.5px) 0 0/22px 22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
-.pad.tall .pad-cv{height:70vh}
+.pad-q{display:none}
+.pad.full .pad-body{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-user-select:none;user-select:none}
+.pad.full .pad-q{display:block;flex:none;max-height:28vh;overflow:auto;padding:12px 16px;margin:0 0 8px;border-bottom:1px solid var(--line)}
+.pad.full .pad-cv{flex:1 1 0;min-height:0;height:auto}
 </style><script>
 (function(){
   var INKS = [["Black","#1B1E2B"],["Blue","#1F5FD0"],["Red","#C8303F"]], pads = new Map(), penSeen = false;
-  function mk(){
+  var SIZES = [["Medium",1],["Thick",1.8],["Thin",0.6]];
+  /* saved working: IndexedDB (roomier than localStorage), one entry per quiz question */
+  var dbp = new Promise(function(ok){
+    try { var rq = indexedDB.open("quizpad", 1);
+      rq.onupgradeneeded = function(){ rq.result.createObjectStore("s"); };
+      rq.onsuccess = function(){ ok(rq.result); }; rq.onerror = function(){ ok(null); };
+    } catch (e) { ok(null); }
+  });
+  function dbGet(k, fn){ dbp.then(function(db){ if (!db) return fn(null);
+    try { var r = db.transaction("s").objectStore("s").get(k); r.onsuccess = function(){ fn(r.result || null); }; r.onerror = function(){ fn(null); }; } catch (e) { fn(null); } }); }
+  function dbPut(k, v){ dbp.then(function(db){ if (!db) return;
+    try { var st = db.transaction("s","readwrite").objectStore("s"); if (v.length) st.put(v, k); else st.delete(k); } catch (e) {} }); }
+  function flushAll(){ pads.forEach(function(d){ d.flush(); }); }
+  window.addEventListener("pagehide", flushAll);
+  document.addEventListener("visibilitychange", function(){ if (document.hidden) flushAll(); });
+  function mk(key){
     var d = document.createElement("details"); d.className = "pad";
-    d.innerHTML = '<summary>✏️ Working pad</summary><div class="pad-tools">' +
+    d.innerHTML = '<summary>✏️ Working pad</summary><div class="pad-body"><div class="pad-q qtext"></div><div class="pad-tools">' +
       INKS.map(function(c,i){ return '<button type="button" class="pad-b pad-ink" data-ink="'+c[1]+'" aria-label="'+c[0]+' pen" aria-pressed="'+(i===0)+'"><i style="background:'+c[1]+'"></i></button>'; }).join("") +
-      '<button type="button" class="pad-b" data-act="erase" aria-pressed="false">Eraser</button><span class="pad-gap"></span>' +
+      '<button type="button" class="pad-b" data-act="erase" aria-pressed="false">Eraser</button>' +
+      '<button type="button" class="pad-b" data-act="size">Pen: Medium</button><span class="pad-gap"></span>' +
       '<button type="button" class="pad-b" data-act="undo">Undo</button>' +
+      '<button type="button" class="pad-b" data-act="redo">Redo</button>' +
       '<button type="button" class="pad-b" data-act="clear">Clear</button>' +
-      '<button type="button" class="pad-b" data-act="tall" aria-pressed="false">Bigger</button></div><canvas class="pad-cv"></canvas>';
+      '<button type="button" class="pad-b" data-act="full" aria-pressed="false">Full screen</button></div><canvas class="pad-cv"></canvas></div>';
     var cv = d.querySelector("canvas"), ctx = cv.getContext("2d");
     var strokes = [], ink = INKS[0][1], erasing = false, cur = null, pid = null;
-    /* points are stored as fractions of the WIDTH on both axes, so a taller pad never stretches the writing */
+    var size_i = 0, past = [], future = [], loaded = false, timer = null, k = 1;
+    var sum = d.querySelector("summary");
+    function label(){ sum.textContent = "✏️ Working pad" + (strokes.length ? " · saved" : ""); }
+    function flush(){ if (timer === null) return; clearTimeout(timer); timer = null; dbPut(key, strokes.slice()); }
+    function changed(){ label(); if (!loaded) return; clearTimeout(timer); timer = setTimeout(flush, 400); }
+    d.flush = flush;
+    function remember(){ past.push(strokes.slice()); if (past.length > 100) past.shift(); future = []; }
+    /* points are in pad pixels, so writing keeps its size in full screen; a smaller pad zooms out to fit it */
+    function fit(){
+      var mx = 0, my = 0;
+      strokes.forEach(function(s){ if (s.erase) return; s.pts.forEach(function(q){ if (q[0] > mx) mx = q[0]; if (q[1] > my) my = q[1]; }); });
+      k = Math.min(1, cv.clientWidth/(mx+8), cv.clientHeight/(my+8));
+    }
     function mid(a,b){ return [(a[0]+b[0])/2,(a[1]+b[1])/2]; }
     function curve(s, a, c, b, p){
-      var w = cv.clientWidth;
       ctx.globalCompositeOperation = s.erase ? "destination-out" : "source-over";
       ctx.strokeStyle = s.ink; ctx.lineCap = ctx.lineJoin = "round";
-      ctx.lineWidth = s.erase ? 24 : (s.pen ? 1 + 3*p : 2.4);
-      ctx.beginPath(); ctx.moveTo(a[0]*w,a[1]*w); ctx.quadraticCurveTo(c[0]*w,c[1]*w,b[0]*w+0.01,b[1]*w); ctx.stroke();
+      ctx.lineWidth = s.erase ? 24 : (s.pen ? 1 + 3*p : 2.4) * (s.size || 1);
+      ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.quadraticCurveTo(c[0],c[1],b[0]+0.01,b[1]); ctx.stroke();
     }
     function step(s,i){ var q = s.pts; if (i < 1) return; var a = i > 1 ? mid(q[i-2],q[i-1]) : q[0]; curve(s, a, q[i-1], mid(q[i-1],q[i]), q[i][2]); }
     function tail(s){ var q = s.pts, n = q.length; if (n === 1) curve(s,q[0],q[0],q[0],q[0][2]); else curve(s, mid(q[n-2],q[n-1]), q[n-1], q[n-1], q[n-1][2]); }
     function redraw(){
-      ctx.clearRect(0,0,cv.clientWidth,cv.clientHeight);
+      var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+      var r = window.devicePixelRatio || 1;
+      ctx.setTransform(r,0,0,r,0,0); ctx.clearRect(0,0,w,h);
+      fit(); ctx.setTransform(r*k,0,0,r*k,0,0);
       strokes.forEach(function(s){ for (var i=1;i<s.pts.length;i++) step(s,i); tail(s); });
     }
     function size(){
       var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
       var r = window.devicePixelRatio || 1;
-      cv.width = Math.round(w*r); cv.height = Math.round(h*r); ctx.setTransform(r,0,0,r,0,0); redraw();
+      cv.width = Math.round(w*r); cv.height = Math.round(h*r); redraw();
     }
-    function pt(e){ var b = cv.getBoundingClientRect(); return [(e.clientX-b.left)/b.width, (e.clientY-b.top)/b.width, e.pressure || 0.5]; }
+    function pt(e){ var b = cv.getBoundingClientRect(); return [(e.clientX-b.left)/k, (e.clientY-b.top)/k, e.pressure || 0.5]; }
     cv.addEventListener("pointerdown", function(e){
       if (e.pointerType === "pen") penSeen = true;
       else if (penSeen && e.pointerType === "touch") return;          /* palm rejection once a stylus is used */
       if (pid !== null) return;
       e.preventDefault(); pid = e.pointerId;
       try { cv.setPointerCapture(pid); } catch (x) {}
-      cur = { pts:[pt(e)], ink:ink, erase:erasing, pen:e.pointerType === "pen" }; strokes.push(cur); tail(cur);
+      remember(); cur = { pts:[pt(e)], ink:ink, erase:erasing, pen:e.pointerType === "pen", size:SIZES[size_i][1] }; strokes.push(cur); tail(cur);
     });
     /* iPad: cancel the touch events too, or Apple Pencil Scribble can swallow a quick second stroke (the lower line of "=") */
     ["touchstart","touchmove"].forEach(function(t){ cv.addEventListener(t, function(e){ e.preventDefault(); }, { passive:false }); });
@@ -744,33 +778,50 @@ $("btn-copy").addEventListener("click", async () => {
         step(cur, cur.pts.length-1);
       });
     });
-    function up(e){ if (e.pointerId !== pid) return; if (cur) tail(cur); cur = null; pid = null; }
+    function up(e){ if (e.pointerId !== pid) return; if (cur){ tail(cur); changed(); } cur = null; pid = null; }
     ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){ cv.addEventListener(t, up); });
     cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     function press(el,on){ el.setAttribute("aria-pressed", on ? "true" : "false"); }
+    function full(on){
+      if (on){ var q = d.closest(".qcard").querySelector(":scope > .qtext"); d.querySelector(".pad-q").innerHTML = q ? q.innerHTML : ""; }
+      d.classList.toggle("full", on);
+      document.documentElement.style.overflow = on ? "hidden" : "";
+      var b = d.querySelector('[data-act="full"]'); b.textContent = on ? "Done" : "Full screen"; press(b, on); size();
+    }
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && d.classList.contains("full")) full(false); });
     d.addEventListener("click", function(e){
       var b = e.target.closest("button"); if (!b) return;
       var a = b.dataset.act;
       if (b.dataset.ink){ ink = b.dataset.ink; erasing = false; }
       else if (a === "erase") erasing = true;
-      else if (a === "undo"){ strokes.pop(); redraw(); }
-      else if (a === "clear"){ strokes = []; redraw(); }
-      else if (a === "tall"){ press(b, d.classList.toggle("tall")); size(); }
+      else if (a === "size"){ size_i = (size_i+1) % SIZES.length; b.textContent = "Pen: " + SIZES[size_i][0]; erasing = false; }
+      else if (a === "undo"){
+        if (past.length){ future.push(strokes); strokes = past.pop(); }
+        else if (strokes.length){ future.push(strokes.slice()); strokes.pop(); }   /* working saved last time */
+        redraw(); changed(); }
+      else if (a === "redo"){ if (future.length){ past.push(strokes); strokes = future.pop(); redraw(); changed(); } }
+      else if (a === "clear"){ if (strokes.length){ remember(); strokes = []; redraw(); changed(); } }
+      else if (a === "full") full(!d.classList.contains("full"));
       d.querySelectorAll("[data-ink]").forEach(function(x){ press(x, !erasing && x.dataset.ink === ink); });
       press(d.querySelector('[data-act="erase"]'), erasing);
     });
     d.addEventListener("toggle", size);
     if (window.ResizeObserver) new ResizeObserver(size).observe(cv); else window.addEventListener("resize", size);
+    dbGet(key, function(v){
+      var drawn = strokes.length; loaded = true;
+      if (v){ strokes = v.concat(strokes); past = []; future = []; redraw(); }
+      if (drawn) changed(); else label();
+    });
     return d;
   }
   function attach(n){
     var el = document.getElementById("q" + n); if (!el) return;
-    var d = pads.get(n); if (!d){ d = mk(); pads.set(n, d); }
-    var qt = el.querySelector(".qtext"); if (qt) qt.after(d);
+    var d = pads.get(n); if (!d){ d = mk(QUIZ.id + ":" + slotAt(n).qi); pads.set(n, d); }
+    var qt = el.querySelector(":scope > .qtext"); if (qt) qt.after(d);
   }
   try {
     var _pc = paintCard; paintCard = function(n){ var r = _pc.apply(this, arguments); attach(n); return r; };
-    var _ra = renderAll; renderAll = function(){ pads.clear(); return _ra.apply(this, arguments); };
+    var _ra = renderAll; renderAll = function(){ flushAll(); pads.clear(); document.documentElement.style.overflow = ""; return _ra.apply(this, arguments); };
   } catch (e) {}
 })();
 </script>
