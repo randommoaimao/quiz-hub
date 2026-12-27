@@ -695,6 +695,9 @@ $("btn-copy").addEventListener("click", async () => {
 .pad-b.done{width:auto;padding:0 16px;background:var(--accent);color:var(--accent-ink)}
 .pad-cv{display:block;width:calc(100% - 20px);height:320px;margin:0 10px 10px;border-radius:10px;background:#FBFAF5 radial-gradient(circle,#B9BDCC 1px,transparent 1.5px) 0 0/22px 22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .pad-q{display:none}
+.pad-body{position:relative}
+.pad-dot{position:absolute;display:none;box-sizing:border-box;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;pointer-events:none;opacity:.75}
+.pad-dot.rub{width:24px;height:24px;margin:-12px 0 0 -12px;background:none!important;border:1.5px solid #6B7192}
 .pad.full .pad-body{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-user-select:none;user-select:none}
 .pad.full .pad-q{display:block;flex:none;max-height:28vh;overflow:auto;padding:12px 16px;margin:0 0 8px;border-bottom:1px solid var(--line)}
 .pad.full .pad-cv{flex:1 1 0;min-height:0;height:auto}
@@ -794,6 +797,20 @@ $("btn-copy").addEventListener("click", async () => {
     function up(e){ if (e.pointerId !== pid) return; if (cur){ tail(cur); changed(); } cur = null; pid = null; }
     ["pointerup","pointercancel","lostpointercapture"].forEach(function(t){ cv.addEventListener(t, up); });
     cv.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    /* tracer: a dot under the pen tip. It is a separate element, so it never touches the ink */
+    var dot = document.createElement("i"); dot.className = "pad-dot"; d.querySelector(".pad-body").appendChild(dot);
+    function trace(e){
+      if (pid !== null ? e.pointerId !== pid : e.pointerType === "touch") return;
+      var b = cv.getBoundingClientRect(), z = cv.clientWidth / b.width;
+      var x = (e.clientX-b.left)*z, y = (e.clientY-b.top)*z;
+      if (x < 0 || y < 0 || x > cv.clientWidth || y > cv.clientHeight){ untrace(); return; }
+      dot.style.display = "block"; dot.style.left = (cv.offsetLeft+x)+"px"; dot.style.top = (cv.offsetTop+y)+"px";
+      dot.style.background = ink; dot.classList.toggle("rub", erasing);
+    }
+    function untrace(){ dot.style.display = "none"; }
+    cv.addEventListener("pointerdown", trace); cv.addEventListener("pointermove", trace);
+    cv.addEventListener("pointerleave", untrace); cv.addEventListener("pointercancel", untrace);
+    cv.addEventListener("pointerup", function(e){ if (e.pointerType !== "mouse") untrace(); });
     function press(el,on){ el.setAttribute("aria-pressed", on ? "true" : "false"); }
     function full(on){
       if (on){ var q = d.closest(".qcard").querySelector(":scope > .qtext"); d.querySelector(".pad-q").innerHTML = q ? q.innerHTML : ""; }
