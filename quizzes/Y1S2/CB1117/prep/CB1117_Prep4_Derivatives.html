@@ -692,6 +692,8 @@ $("btn-copy").addEventListener("click", async () => {
 .pad-ink[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--ink)}
 .pad-sep{width:1px;height:22px;margin:0 6px;background:var(--line-strong)}
 .pad-end{margin-left:auto}
+.pad-b[hidden]{display:none}
+.pad-b.last{width:auto;padding:0 10px}
 .pad-b.done{width:auto;padding:0 16px;background:var(--accent);color:var(--accent-ink)}
 .pad-cv{display:block;width:calc(100% - 20px);height:320px;margin:0 10px 10px;border-radius:10px;background:#FBFAF5 radial-gradient(circle,#B9BDCC 1px,transparent 1.5px) 0 0/22px 22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .pad-q{display:none}
@@ -725,23 +727,27 @@ $("btn-copy").addEventListener("click", async () => {
   function dbGet(k, fn){ dbp.then(function(db){ if (!db) return fn(null);
     try { var r = db.transaction("s").objectStore("s").get(k); r.onsuccess = function(){ fn(r.result || null); }; r.onerror = function(){ fn(null); }; } catch (e) { fn(null); } }); }
   function dbPut(k, v){ dbp.then(function(db){ if (!db) return;
-    try { var st = db.transaction("s","readwrite").objectStore("s"); if (v.length) st.put(v, k); else st.delete(k); } catch (e) {} }); }
+    try { var st = db.transaction("s","readwrite").objectStore("s"); if (v) st.put(v, k); else st.delete(k); } catch (e) {} }); }
   function flushAll(){ pads.forEach(function(d){ d.flush(); }); }
   window.addEventListener("pagehide", flushAll);
   document.addEventListener("visibilitychange", function(){ if (document.hidden) flushAll(); });
-  function mk(key){
+  /* working is filed under the question's own text, so a mixed drill can never show it on another question */
+  var seen = new Set();
+  function keyFor(t){ var h = 2166136261; for (var i=0;i<t.length;i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return "q:" + (h>>>0).toString(36) + ":" + t.length; }
+  function mk(key, oldKey, blank){
     var d = document.createElement("details"); d.className = "pad";
     d.innerHTML = '<summary>Working pad</summary><div class="pad-body"><div class="pad-q qtext"></div><div class="pad-tools">' +
       INKS.map(function(c,i){ return '<button type="button" class="pad-b pad-ink" data-ink="'+c[1]+'" aria-label="'+c[0]+' pen" aria-pressed="'+(i===0)+'"><i style="background:'+c[1]+'"></i></button>'; }).join("") +
       '<span class="pad-sep"></span>' + tool("erase","Eraser",ICON.erase) + tool("size","Pen size: Medium",sizeIcon(0)) +
       '<span class="pad-sep"></span>' + tool("undo","Undo",ICON.undo) + tool("redo","Redo",ICON.redo) + tool("clear","Clear",ICON.clear) +
+      '<button type="button" class="pad-b last" data-act="last" hidden>Last working</button>' +
       tool("full","Full screen",ICON.full," pad-end") + '</div><canvas class="pad-cv"></canvas></div>';
     var cv = d.querySelector("canvas"), ctx = cv.getContext("2d");
     var strokes = [], ink = INKS[0][1], erasing = false, cur = null, pid = null;
-    var size_i = 0, past = [], future = [], loaded = false, timer = null, k = 1;
+    var size_i = 0, past = [], future = [], loaded = false, timer = null, k = 1, old = [];
     var sum = d.querySelector("summary");
     function label(){ sum.textContent = "Working pad" + (strokes.length ? " · saved" : ""); }
-    function flush(){ if (timer === null) return; clearTimeout(timer); timer = null; dbPut(key, strokes.slice()); }
+    function flush(){ if (timer === null) return; clearTimeout(timer); timer = null; dbPut(key, strokes.length || old.length ? { s:strokes.slice(), old:old } : null); }
     function changed(){ label(); if (!loaded) return; clearTimeout(timer); timer = setTimeout(flush, 400); }
     d.flush = flush;
     function remember(){ past.push(strokes.slice()); if (past.length > 100) past.shift(); future = []; }
@@ -831,22 +837,31 @@ $("btn-copy").addEventListener("click", async () => {
         redraw(); changed(); }
       else if (a === "redo"){ if (future.length){ past.push(strokes); strokes = future.pop(); redraw(); changed(); } }
       else if (a === "clear"){ if (strokes.length){ remember(); strokes = []; redraw(); changed(); } }
+      else if (a === "last"){ remember(); strokes = old.slice(); b.hidden = true; redraw(); changed(); }
       else if (a === "full") full(!d.classList.contains("full"));
       d.querySelectorAll("[data-ink]").forEach(function(x){ press(x, !erasing && x.dataset.ink === ink); });
       press(d.querySelector('[data-act="erase"]'), erasing);
     });
     d.addEventListener("toggle", size);
     if (window.ResizeObserver) new ResizeObserver(size).observe(cv); else window.addEventListener("resize", size);
+    function load(v){
+      var rec = Array.isArray(v) ? { s:v } : (v || {}), was = rec.s || [], drawn = strokes.length;
+      old = rec.old || [];
+      if (blank){ if (was.length) old = was; }            /* redo or drill: start clean, keep the last attempt behind a button */
+      else if (was.length){ strokes = was.concat(strokes); past = []; future = []; redraw(); }
+      d.querySelector('[data-act="last"]').hidden = !(old.length && (blank || !was.length));
+      loaded = true; if (drawn) changed(); else label();
+    }
     dbGet(key, function(v){
-      var drawn = strokes.length; loaded = true;
-      if (v){ strokes = v.concat(strokes); past = []; future = []; redraw(); }
-      if (drawn) changed(); else label();
+      if (v || !oldKey) return load(v);
+      dbGet(oldKey, function(o){ if (o){ dbPut(key, { s:o, old:[] }); dbPut(oldKey, null); } load(o); });
     });
     return d;
   }
   function attach(n){
     var el = document.getElementById("q" + n); if (!el) return;
-    var d = pads.get(n); if (!d){ d = mk(QUIZ.id + ":" + slotAt(n).qi); pads.set(n, d); }
+    var d = pads.get(n); if (!d){ var qi = slotAt(n).qi, key = keyFor(QUIZ.questions[qi].q), mix = QUIZ.id.indexOf("mix-") === 0;
+      d = mk(key, mix ? null : QUIZ.id + ":" + qi, mix || seen.has(key)); seen.add(key); pads.set(n, d); }
     var qt = el.querySelector(":scope > .qtext"); if (qt) qt.after(d);
   }
   try {
