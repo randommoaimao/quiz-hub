@@ -769,7 +769,8 @@ $("btn-copy").addEventListener("click", async () => {
       var r = window.devicePixelRatio || 1;
       cv.width = Math.round(w*r); cv.height = Math.round(h*r); redraw();
     }
-    function pt(e){ var b = cv.getBoundingClientRect(); return [(e.clientX-b.left)/k, (e.clientY-b.top)/k, e.pressure || 0.5]; }
+    function pt(e){ var b = cv.getBoundingClientRect(); /* the library zooms the page on large iPads, so convert screen px to pad px first */
+      var z = cv.clientWidth / b.width / k; return [(e.clientX-b.left)*z, (e.clientY-b.top)*z, e.pressure || 0.5]; }
     cv.addEventListener("pointerdown", function(e){
       if (e.pointerType === "pen") penSeen = true;
       else if (penSeen && e.pointerType === "touch") return;          /* palm rejection once a stylus is used */
