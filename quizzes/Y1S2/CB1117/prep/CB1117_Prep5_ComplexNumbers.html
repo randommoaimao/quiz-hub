@@ -679,15 +679,20 @@ $("btn-copy").addEventListener("click", async () => {
 
 <!--workpad--><style>
 .pad{margin:12px 0 6px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
-.pad>summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--accent);list-style:none;user-select:none}
+.pad>summary{cursor:pointer;padding:11px 14px;font-size:15px;font-weight:700;color:var(--accent);list-style:none;user-select:none}
 .pad>summary::-webkit-details-marker{display:none}
-.pad-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:0 10px 10px}
-.pad-b{font:inherit;font-size:14px;font-weight:600;min-width:44px;min-height:40px;padding:0 11px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);cursor:pointer}
-.pad-b[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.pad-ink{width:40px;min-width:40px;padding:0;display:grid;place-items:center}
-.pad-ink i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1.5px #A3A8C3}
-.pad-ink[aria-pressed="true"]{background:transparent;border:2.5px solid var(--ink)}
-.pad-gap{flex-basis:100%;height:0}
+.pad-tools{display:flex;gap:2px;flex-wrap:wrap;align-items:center;padding:0 8px 8px}
+.pad-b{font:inherit;font-size:14px;font-weight:600;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:10px;border:0;background:transparent;color:var(--ink-soft);cursor:pointer}
+.pad-b svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pad-b svg .dot{fill:currentColor;stroke:none}
+.pad-b[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.pad-ink{width:34px}
+.pad-ink i{width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 1px #6B7192}
+.pad-ink[aria-pressed="true"]{background:transparent}
+.pad-ink[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--surface-2),0 0 0 4px var(--ink)}
+.pad-sep{width:1px;height:22px;margin:0 6px;background:var(--line-strong)}
+.pad-end{margin-left:auto}
+.pad-b.done{width:auto;padding:0 16px;background:var(--accent);color:var(--accent-ink)}
 .pad-cv{display:block;width:calc(100% - 20px);height:320px;margin:0 10px 10px;border-radius:10px;background:#FBFAF5 radial-gradient(circle,#B9BDCC 1px,transparent 1.5px) 0 0/22px 22px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .pad-q{display:none}
 .pad.full .pad-body{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;background:var(--bg);padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);-webkit-user-select:none;user-select:none}
@@ -696,6 +701,16 @@ $("btn-copy").addEventListener("click", async () => {
 </style><script>
 (function(){
   var INKS = [["Black","#1B1E2B"],["Blue","#1F5FD0"],["Red","#C8303F"]], pads = new Map(), penSeen = false;
+  function ico(d){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>'; }
+  var ICON = {
+    erase: ico('<path d="M20 20H9l-5-5a2 2 0 0 1 0-2.8L13.2 3a2 2 0 0 1 2.8 0l5 5a2 2 0 0 1 0 2.8L11.8 20M8 8.5l8.5 8.5"/>'),
+    undo: ico('<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+    redo: ico('<path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/>'),
+    clear: ico('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>'),
+    full: ico('<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>')
+  };
+  function sizeIcon(i){ return ico('<circle cx="12" cy="12" r="9.5"/><circle class="dot" cx="12" cy="12" r="'+[3.5,5.8,2][i]+'"/>'); }
+  function tool(act, label, icon, extra){ return '<button type="button" class="pad-b'+(extra||"")+'" data-act="'+act+'" aria-label="'+label+'" title="'+label+'">'+icon+'</button>'; }
   var SIZES = [["Medium",1],["Thick",1.8],["Thin",0.6]];
   /* saved working: IndexedDB (roomier than localStorage), one entry per quiz question */
   var dbp = new Promise(function(ok){
@@ -713,19 +728,16 @@ $("btn-copy").addEventListener("click", async () => {
   document.addEventListener("visibilitychange", function(){ if (document.hidden) flushAll(); });
   function mk(key){
     var d = document.createElement("details"); d.className = "pad";
-    d.innerHTML = '<summary>✏️ Working pad</summary><div class="pad-body"><div class="pad-q qtext"></div><div class="pad-tools">' +
+    d.innerHTML = '<summary>Working pad</summary><div class="pad-body"><div class="pad-q qtext"></div><div class="pad-tools">' +
       INKS.map(function(c,i){ return '<button type="button" class="pad-b pad-ink" data-ink="'+c[1]+'" aria-label="'+c[0]+' pen" aria-pressed="'+(i===0)+'"><i style="background:'+c[1]+'"></i></button>'; }).join("") +
-      '<button type="button" class="pad-b" data-act="erase" aria-pressed="false">Eraser</button>' +
-      '<button type="button" class="pad-b" data-act="size">Pen: Medium</button><span class="pad-gap"></span>' +
-      '<button type="button" class="pad-b" data-act="undo">Undo</button>' +
-      '<button type="button" class="pad-b" data-act="redo">Redo</button>' +
-      '<button type="button" class="pad-b" data-act="clear">Clear</button>' +
-      '<button type="button" class="pad-b" data-act="full" aria-pressed="false">Full screen</button></div><canvas class="pad-cv"></canvas></div>';
+      '<span class="pad-sep"></span>' + tool("erase","Eraser",ICON.erase) + tool("size","Pen size: Medium",sizeIcon(0)) +
+      '<span class="pad-sep"></span>' + tool("undo","Undo",ICON.undo) + tool("redo","Redo",ICON.redo) + tool("clear","Clear",ICON.clear) +
+      tool("full","Full screen",ICON.full," pad-end") + '</div><canvas class="pad-cv"></canvas></div>';
     var cv = d.querySelector("canvas"), ctx = cv.getContext("2d");
     var strokes = [], ink = INKS[0][1], erasing = false, cur = null, pid = null;
     var size_i = 0, past = [], future = [], loaded = false, timer = null, k = 1;
     var sum = d.querySelector("summary");
-    function label(){ sum.textContent = "✏️ Working pad" + (strokes.length ? " · saved" : ""); }
+    function label(){ sum.textContent = "Working pad" + (strokes.length ? " · saved" : ""); }
     function flush(){ if (timer === null) return; clearTimeout(timer); timer = null; dbPut(key, strokes.slice()); }
     function changed(){ label(); if (!loaded) return; clearTimeout(timer); timer = setTimeout(flush, 400); }
     d.flush = flush;
@@ -786,7 +798,7 @@ $("btn-copy").addEventListener("click", async () => {
       if (on){ var q = d.closest(".qcard").querySelector(":scope > .qtext"); d.querySelector(".pad-q").innerHTML = q ? q.innerHTML : ""; }
       d.classList.toggle("full", on);
       document.documentElement.style.overflow = on ? "hidden" : "";
-      var b = d.querySelector('[data-act="full"]'); b.textContent = on ? "Done" : "Full screen"; press(b, on); size();
+      var b = d.querySelector('[data-act="full"]'); b.innerHTML = on ? "Done" : ICON.full; b.classList.toggle("done", on); b.title = on ? "Done" : "Full screen"; b.setAttribute("aria-label", b.title); size();
     }
     document.addEventListener("keydown", function(e){ if (e.key === "Escape" && d.classList.contains("full")) full(false); });
     d.addEventListener("click", function(e){
@@ -794,7 +806,7 @@ $("btn-copy").addEventListener("click", async () => {
       var a = b.dataset.act;
       if (b.dataset.ink){ ink = b.dataset.ink; erasing = false; }
       else if (a === "erase") erasing = true;
-      else if (a === "size"){ size_i = (size_i+1) % SIZES.length; b.textContent = "Pen: " + SIZES[size_i][0]; erasing = false; }
+      else if (a === "size"){ size_i = (size_i+1) % SIZES.length; b.innerHTML = sizeIcon(size_i); b.title = "Pen size: " + SIZES[size_i][0]; b.setAttribute("aria-label", b.title); erasing = false; }
       else if (a === "undo"){
         if (past.length){ future.push(strokes); strokes = past.pop(); }
         else if (strokes.length){ future.push(strokes.slice()); strokes.pop(); }   /* working saved last time */
