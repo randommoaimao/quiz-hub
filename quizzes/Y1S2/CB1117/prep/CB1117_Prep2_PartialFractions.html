@@ -830,7 +830,8 @@ $("btn-copy").addEventListener("click", async () => {
       var a = b.dataset.act;
       if (b.dataset.ink){ ink = b.dataset.ink; erasing = false; }
       else if (a === "erase") erasing = true;
-      else if (a === "size"){ size_i = (size_i+1) % SIZES.length; b.innerHTML = sizeIcon(size_i); b.title = "Pen size: " + SIZES[size_i][0]; b.setAttribute("aria-label", b.title); erasing = false; }
+      else if (a === "size" && erasing) erasing = false;   /* coming back from the eraser keeps the size */
+      else if (a === "size"){ size_i = (size_i+1) % SIZES.length; b.innerHTML = sizeIcon(size_i); b.title = "Pen size: " + SIZES[size_i][0]; b.setAttribute("aria-label", b.title); }
       else if (a === "undo"){
         if (past.length){ future.push(strokes); strokes = past.pop(); }
         else if (strokes.length){ future.push(strokes.slice()); strokes.pop(); }   /* working saved last time */
